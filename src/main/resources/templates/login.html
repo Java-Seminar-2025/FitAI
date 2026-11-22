@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitAI - Login</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="card">
+    <h1>FitAI</h1>
+    <form id="loginForm">
+        <label for="username">Username</label>
+        <input type="text" id="username" required>
+        <label for="password">Password</label>
+        <input type="password" id="password" required>
+        <button type="submit">Login</button>
+    </form>
+    <div id="message" class="msg"></div>
+    <div class="link">No account? <a href="/register">Register</a></div>
+</div>
+<script>
+    const message = document.getElementById("message");
+    function show(text, type) {
+        message.textContent = text;
+        message.className = "msg " + type;
+    }
+
+    if (new URLSearchParams(window.location.search).has("registered")) {
+        show("Registration successful. Please log in.", "ok");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                username: document.getElementById("username").value,
+                password: document.getElementById("password").value
+            })
+        });
+        if (res.ok) {
+            window.location.href = "/";
+        } else if (res.status === 401) {
+            show("Invalid username or password.", "error");
+        } else {
+            show("Login failed (" + res.status + ").", "error");
+        }
+    });
+</script>
+</body>
+</html>

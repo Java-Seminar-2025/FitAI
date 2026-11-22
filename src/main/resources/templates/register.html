@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitAI - Register</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="card">
+    <h1>FitAI</h1>
+    <form id="registerForm">
+        <label for="username">Username</label>
+        <input type="text" id="username" minlength="3" maxlength="50" required>
+        <label for="email">Email</label>
+        <input type="email" id="email" required>
+        <label for="password">Password</label>
+        <input type="password" id="password" minlength="6" required>
+        <button type="submit">Register</button>
+    </form>
+    <div id="message" class="msg"></div>
+    <div class="link">Already have an account? <a href="/login">Login</a></div>
+</div>
+<script>
+    const message = document.getElementById("message");
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                username: document.getElementById("username").value,
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value
+            })
+        });
+        if (res.status === 201) {
+            window.location.href = "/login?registered";
+            return;
+        }
+        let text = "Registration failed (" + res.status + ").";
+        try {
+            const data = await res.json();
+            if (data.fields) {
+                text = Object.entries(data.fields).map(([f, m]) => f + ": " + m).join(", ");
+            } else if (data.error) {
+                text = data.error;
+            }
+        } catch (err) { /* ostavi opću poruku */ }
+        message.textContent = text;
+        message.className = "msg error";
+    });
+</script>
+</body>
+</html>

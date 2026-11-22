@@ -14,6 +14,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 
 @Configuration
 @EnableWebSecurity
@@ -28,12 +29,16 @@ public class SecurityConfig {
                       .requestMatchers(PathRequest.toH2Console()).permitAll()
                       .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                       .requestMatchers("/api/users/me").authenticated()
-                      .requestMatchers("/","/css/**","/js/**","/images/**").permitAll()
+                      .requestMatchers("/login", "/register", "/css/**", "/js/**", "/images/**").permitAll()
                       .requestMatchers(HttpMethod.PUT, "/api/users/*").authenticated()
                       .requestMatchers(HttpMethod.DELETE, "/api/users/*").authenticated()
                       .requestMatchers("/api/users", "/api/users/**").hasRole("ADMIN")
                       .anyRequest().authenticated())
-              .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+              .exceptionHandling(e -> e
+                      .defaultAuthenticationEntryPointFor(
+                              new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                              request -> request.getRequestURI().startsWith("/api/"))
+                      .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")))
               .logout(l -> l
                       .logoutUrl("/api/auth/logout")
                       .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpServletResponse.SC_OK)));

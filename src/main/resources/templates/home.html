@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitAI</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="card">
+    <h1>FitAI</h1>
+    <p th:text="'Login successful. Welcome, ' + ${username} + '!'">Login successful.</p>
+    <button id="logoutBtn" type="button">Logout</button>
+</div>
+<script>
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await fetch("/api/auth/logout", {method: "POST"});
+        window.location.href = "/login";
+    });
+</script>
+</body>
+</html>
