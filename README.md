@@ -49,3 +49,36 @@ Optimized for **desktop computers, tablets, and mobile browsers**.
 - **Core Concepts:** Object-Oriented Programming, Java I/O, Collections, Interfaces and Exception Handling
 - **Database**: H2, Flyway database migration
 - **Deployment:** Docker, Docker Compose
+
+---
+
+## ▶️ Running the Application
+
+Open **http://localhost:8080/** after starting.
+
+### With Docker
+Requires Docker Desktop to be running.
+
+```
+docker compose up --build
+```
+
+Stop with `Ctrl+C`, then `docker compose down`.
+
+### Without Docker
+Requires JDK 21.
+
+```
+./mvnw spring-boot:run
+```
+(Windows PowerShell: `.\mvnw spring-boot:run`)
+
+### Test accounts
+
+| Username | Password | Role  |
+|----------|----------|-------|
+| test1    | pass123  | ADMIN |
+| test2    | pass123  | USER  |
+| test3    | pass123  | USER  |
+
+You can also create your own account via the **Register** page.
