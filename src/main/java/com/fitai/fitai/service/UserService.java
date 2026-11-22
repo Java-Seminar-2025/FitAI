@@ -73,14 +73,11 @@ public class UserService {
    }
 
    private UserResponse updateUser(User user, UpdateUserRequest request) {
-      if (request.email() != null && !request.email().isBlank()
-              && !request.email().equals(user.getEmail())) {
-         if (userRepository.existsByEmail(request.email())) {
-            throw new DuplicateResourceException("Email already registered");
-         }
-         user.setEmail(request.email());
+      if (userRepository.existsByEmailAndIdNot(request.email(), user.getId())) {
+         throw new DuplicateResourceException("Email already registered");
       }
-      if (request.password() != null && !request.password().isBlank()) {
+      user.setEmail(request.email());
+      if (request.password() != null) {
          user.setPassword(passwordEncoder.encode(request.password()));
       }
       return toResponse(userRepository.save(user));
