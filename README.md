@@ -43,7 +43,9 @@ Optimized for **desktop computers, tablets, and mobile browsers**.
 
 - **Programming Language:** Java
 - **Backend Framework:** Spring Boot
-- **Web Development:** Java Web Programming
+- **Web Development:** Java Web Programming, Thymeleaf, HTML, JavaScript
 - **API Communication:** REST API
+- **Security:** Spring Security (session-based authentication, BCrypt password hashing, role-based access)
 - **Core Concepts:** Object-Oriented Programming, Java I/O, Collections, Interfaces and Exception Handling
-- **Databse**: H2, Flyway database migration
+- **Database**: H2, Flyway database migration
+- **Deployment:** Docker, Docker Compose
