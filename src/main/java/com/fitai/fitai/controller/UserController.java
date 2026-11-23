@@ -6,6 +6,7 @@ import com.fitai.fitai.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,13 +20,9 @@ import java.util.UUID;
 @Validated
 @RestController
 @RequestMapping("/api/users")
+@RequiredArgsConstructor
 public class UserController {
-
    private final UserService userService;
-
-   public UserController(UserService userService) {
-      this.userService = userService;
-   }
 
    @GetMapping("/me")
    public UserResponse me(Principal principal) {
@@ -43,8 +40,6 @@ public class UserController {
       invalidateSession(request);
       return ResponseEntity.noContent().build();
    }
-
-   // admin only
    @GetMapping
    public List<UserResponse> getAll() {
       return userService.getAll();

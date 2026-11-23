@@ -7,6 +7,7 @@ import com.fitai.fitai.exception.DuplicateResourceException;
 import com.fitai.fitai.exception.ResourceNotFoundException;
 import com.fitai.fitai.model.User;
 import com.fitai.fitai.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,15 +17,11 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
    private final UserRepository userRepository;
    private final PasswordEncoder passwordEncoder;
-
-   public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-      this.userRepository = userRepository;
-      this.passwordEncoder = passwordEncoder;
-   }
 
    public UserResponse register(RegisterRequest request) {
       if (userRepository.existsByUsername(request.username())) {

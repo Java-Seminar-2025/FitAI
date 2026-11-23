@@ -1,4 +1,5 @@
 package com.fitai.fitai.controller;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import com.fitai.fitai.model.Exercise;
@@ -8,11 +9,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/exercises")
+@RequiredArgsConstructor
 public class ExerciseController {
     private ExerciseRepository repo;
-    public ExerciseController(ExerciseRepository repo){
-        this.repo=repo;
-    }
+
     @GetMapping
     public List<Exercise> all() {return repo.findAll();}
     @PostMapping
