@@ -1,22 +1,42 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FitAI</title>
+    <title>FitAI - Smart Workout Tracker</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<div class="card">
-    <h1>FitAI</h1>
-    <p th:text="'Login successful. Welcome, ' + ${username} + '!'">Login successful.</p>
-    <button id="logoutBtn" type="button">Logout</button>
-</div>
-<script>
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-        await fetch("/api/auth/logout", {method: "POST"});
-        window.location.href = "/login";
-    });
-</script>
+<div class="page-bg"></div>
+<div th:replace="~{fragments/navbar :: navbar('home')}"></div>
+
+<main class="main-content">
+    <section class="hero">
+        <div class="hero-badge">Smart workout planning &amp; exercise tracking</div>
+        <h1>The workout tracker<br>that adapts to <span>your training.</span></h1>
+        <p th:if="${username == null}">
+            FitAI helps you structure workout plans, track every session and exercise,
+            and keep your training organized in one place.
+        </p>
+        <p th:if="${username != null}">
+            Welcome back, <strong th:text="${username}">Athlete</strong>. Ready for your next session?
+        </p>
+        <div class="hero-actions" th:if="${username == null}">
+            <a href="/register" class="btn-primary">Create free account →</a>
+            <a href="/login" class="btn-secondary">Login</a>
+        </div>
+        <div class="hero-actions" th:if="${username != null}">
+            <a href="/workout-plans" class="btn-primary">My Workout Plans →</a>
+            <a href="/exercises" class="btn-secondary">Browse Exercises</a>
+        </div>
+        <div class="hero-meta">
+            <span>Workout plans</span>
+            <span>•</span>
+            <span>Exercise tracking</span>
+            <span>•</span>
+            <span>Built for consistency</span>
+        </div>
+    </section>
+</main>
 </body>
 </html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="'FitAI - ' + ${pageTitle}">FitAI - Soon</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-bg"></div>
+<div th:replace="~{fragments/navbar :: navbar(${activePage})}"></div>
+
+<main class="main-content">
+    <section class="hero">
+        <div class="hero-badge">In development</div>
+        <h1 th:text="${pageTitle}">Section</h1>
+        <p>To be soon. This section is currently being prepared for FitAI.</p>
+        <div class="hero-actions">
+            <a href="/" class="btn-primary">Back to Home →</a>
+            <a href="/login" class="btn-secondary" th:if="${username == null}">Login</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>
