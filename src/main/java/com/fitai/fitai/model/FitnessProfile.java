@@ -18,8 +18,9 @@ public class FitnessProfile {
     private User user;
     @Column (name="experience_level", length=255)
     private String experienceLevel;
+    @Enumerated(EnumType.STRING)
     @Column(name="activity_level",length = 255)
-    private String activityLevel;
+    private ActivityLevel activityLevel;
     @Column(name="training_days")
     private Integer trainingDays;
 
