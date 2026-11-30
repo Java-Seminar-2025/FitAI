@@ -32,6 +32,8 @@ public class SecurityConfig {
                       .requestMatchers("/login", "/register", "/css/**", "/js/**", "/images/**").permitAll()
                       .requestMatchers(HttpMethod.PUT, "/api/users/*").authenticated()
                       .requestMatchers(HttpMethod.DELETE, "/api/users/*").authenticated()
+                      .requestMatchers("/onboarding").authenticated()
+                      .requestMatchers(HttpMethod.POST, "/api/users/onboarding").authenticated()
                       .requestMatchers("/api/users", "/api/users/**").hasRole("ADMIN")
                       .anyRequest().authenticated())
               .exceptionHandling(e -> e

@@ -1,5 +1,7 @@
 package com.fitai.fitai.controller;
 
+import com.fitai.fitai.service.OnboardingService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,15 +10,31 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import java.security.Principal;
 
 @Controller
+@RequiredArgsConstructor
 public class PageController {
+
+    private final OnboardingService onboardingService;
 
     @GetMapping("/")
     public String home(Principal principal, Model model) {
         if (principal != null) {
+            if (!onboardingService.isOnboardingCompleted(principal.getName())) {
+                return "redirect:/onboarding";
+            }
             model.addAttribute("username", principal.getName());
         }
         return "home";
     }
+
+    @GetMapping("/onboarding")
+    public String onboarding(Principal principal, Model model) {
+        if (principal != null) {
+            model.addAttribute("username", principal.getName());
+        }
+        return "onboarding";
+    }
+
+
 
     @GetMapping("/login")
     public String login() {

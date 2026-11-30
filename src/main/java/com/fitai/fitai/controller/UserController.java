@@ -13,6 +13,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import com.fitai.fitai.dto.OnboardingRequest;
+import com.fitai.fitai.service.OnboardingService;
+
+
 import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +27,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserController {
    private final UserService userService;
+   private final OnboardingService onboardingService;
 
    @GetMapping("/me")
    public UserResponse me(Principal principal) {
@@ -76,5 +81,12 @@ public class UserController {
          session.invalidate();
       }
       SecurityContextHolder.clearContext();
+   }
+   @PostMapping("/onboarding")
+   public ResponseEntity<Void> saveOnboarding(
+           Principal principal,
+           @Valid @RequestBody OnboardingRequest request) {
+      onboardingService.saveOnboarding(principal.getName(), request);
+      return ResponseEntity.ok().build();
    }
 }
