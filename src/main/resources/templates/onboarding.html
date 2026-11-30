@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitAI - Set up your profile</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-bg"></div>
+<div th:replace="~{fragments/navbar :: navbar('onboarding')}"></div>
+
+<main class="main-content">
+    <div class="card card-wide">
+        <div class="card-header">
+            <h1>Set up your profile</h1>
+            <p>This helps FitAI personalize your workout plans</p>
+        </div>
+        <form id="onboardingForm">
+            <div class="form-grid">
+                <div>
+                    <label for="gender">Gender</label>
+                    <select id="gender" required>
+                        <option value="" disabled selected>Select...</option>
+                        <option value="MAN">Man</option>
+                        <option value="WOMAN">Woman</option>
+                        <option value="NON_BINARY">Non-binary</option>
+                        <option value="OTHER">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="age">Age</label>
+                    <input type="number" id="age" min="12" max="100" required>
+                </div>
+                <div>
+                    <label for="heightCm">Height (cm)</label>
+                    <input type="number" id="heightCm" min="60" max="250" step="0.1" required>
+                </div>
+                <div>
+                    <label for="weightKg">Weight (kg)</label>
+                    <input type="number" id="weightKg" min="30.0" max="300.0" step="0.1" required>
+                </div>
+                <div>
+                    <label for="fitnessGoal">Goal</label>
+                    <select id="fitnessGoal" required>
+                        <option value="" disabled selected>Select...</option>
+                        <option value="LOSE_WEIGHT">Lose weight</option>
+                        <option value="BUILD_MUSCLE">Build muscle</option>
+                        <option value="STRENGTH">Get stronger</option>
+                        <option value="MAINTAIN">Maintain fitness</option>
+                        <option value="ENDURANCE">Improve endurance</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="activityLevel">Activity level</label>
+                    <select id="activityLevel" required>
+                        <option value="" disabled selected>Select...</option>
+                        <option value="LIGHT">Light</option>
+                        <option value="MODERATE">Moderate</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="VERY_ACTIVE">Very active</option>
+                    </select>
+                </div>
+            </div>
+            <label for="trainingDays">Training days per week</label>
+            <input type="number" id="trainingDays" min="1" max="7" required>
+            <button type="submit">Save and continue</button>
+        </form>
+        <div id="message" class="msg"></div>
+    </div>
+</main>
+
+<script>
+    const message = document.getElementById("message");
+
+    document.getElementById("onboardingForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const res = await fetch("/api/users/onboarding", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                gender: document.getElementById("gender").value,
+                age: Number(document.getElementById("age").value),
+                heightCm: Number(document.getElementById("heightCm").value),
+                weightKg: Number(document.getElementById("weightKg").value),
+                fitnessGoal: document.getElementById("fitnessGoal").value,
+                activityLevel: document.getElementById("activityLevel").value,
+                trainingDays: Number(document.getElementById("trainingDays").value)
+            })
+        });
+        if (res.ok) {
+            window.location.href = "/";
+            return;
+        }
+        if (res.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
+        let text = "Saving failed (" + res.status + ").";
+        try {
+            const data = await res.json();
+            if (data.fields) {
+                text = Object.entries(data.fields).map(([f, m]) => f + ": " + m).join(", ");
+            } else if (data.error) {
+                text = data.error;
+            }
+        } catch (err) {}
+        message.textContent = text;
+        message.className = "msg error";
+    });
+</script>
+</body>
+</html>

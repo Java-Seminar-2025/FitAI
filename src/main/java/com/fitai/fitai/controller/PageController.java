@@ -13,73 +13,64 @@ import java.security.Principal;
 @RequiredArgsConstructor
 public class PageController {
 
-    private final OnboardingService onboardingService;
+   private final OnboardingService onboardingService;
 
-    @GetMapping("/")
-    public String home(Principal principal, Model model) {
-        if (principal != null) {
-            if (!onboardingService.isOnboardingCompleted(principal.getName())) {
-                return "redirect:/onboarding";
-            }
-            model.addAttribute("username", principal.getName());
-        }
-        return "home";
-    }
+   @ModelAttribute("username")
+   public String username(Principal principal) {
+      return principal != null ? principal.getName() : null;
+   }
 
-    @GetMapping("/onboarding")
-    public String onboarding(Principal principal, Model model) {
-        if (principal != null) {
-            model.addAttribute("username", principal.getName());
-        }
-        return "onboarding";
-    }
+   @GetMapping("/")
+   public String root() {
+      return "redirect:/home";
+   }
 
+   @GetMapping("/home")
+   public String home(Principal principal) {
+      if (principal != null && !onboardingService.isOnboardingCompleted(principal.getName())) {
+         return "redirect:/onboarding";
+      }
+      return "home";
+   }
 
+   @GetMapping("/onboarding")
+   public String onboarding() {
+      return "onboarding";
+   }
 
-    @GetMapping("/login")
-    public String login() {
-        return "login";
-    }
+   @GetMapping("/login")
+   public String login() {
+      return "login";
+   }
 
-    @GetMapping("/register")
-    public String register() {
-        return "register";
-    }
+   @GetMapping("/register")
+   public String register() {
+      return "register";
+   }
 
-    @GetMapping("/exercises")
-    public String exercises(Principal principal, Model model) {
-        return soon(principal, model, "Exercises", "exercises");
-    }
+   @GetMapping("/exercises")
+   public String exercises(Model model) {
+      return soon(model, "Exercises", "exercises");
+   }
 
-    @GetMapping("/workout-plans")
-    public String workoutPlans(Principal principal, Model model) {
-        return soon(principal, model, "Workout plans", "workout-plans");
-    }
+   @GetMapping("/workout-plans")
+   public String workoutPlans(Model model) {
+      return soon(model, "Workout plans", "workout-plans");
+   }
 
-    @GetMapping("/tools")
-    public String tools(Principal principal, Model model) {
-        return soon(principal, model, "Tools", "tools");
-    }
+   @GetMapping("/tools")
+   public String tools(Model model) {
+      return soon(model, "Tools", "tools");
+   }
 
-    @GetMapping("/features")
-    public String features(Principal principal, Model model) {
-        return soon(principal, model, "Features", "features");
-    }
+   @GetMapping("/features")
+   public String features(Model model) {
+      return soon(model, "Features", "features");
+   }
 
-    private String soon(Principal principal, Model model, String title, String activePage) {
-        if (principal != null) {
-            model.addAttribute("username", principal.getName());
-        }
-        model.addAttribute("pageTitle", title);
-        model.addAttribute("activePage", activePage);
-        return "soon";
-    }
-    @ModelAttribute("username")
-    public String username(Principal principal){
-        if (principal!=null){
-            return principal.getName();
-        }else{
-            return null;
-        }
-    }
+   private String soon(Model model, String title, String activePage) {
+      model.addAttribute("pageTitle", title);
+      model.addAttribute("activePage", activePage);
+      return "soon";
+   }
 }

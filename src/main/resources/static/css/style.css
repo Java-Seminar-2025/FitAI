@@ -355,3 +355,44 @@ button[type="submit"]:hover {
         display: none;
     }
 }
+
+/* Onboarding Styles */
+
+select {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    margin-top: 0.35rem;
+    background: rgba(7, 11, 20, 0.85);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+}
+
+select option {
+    background: #0f172a;
+    color: #fff;
+}
+
+.card-wide {
+    max-width: 560px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+}
+
+@media (max-width: 560px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
