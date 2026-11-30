@@ -15,7 +15,7 @@ public class OnboardingService {
     private final FitnessProfileRepository fitnessProfileRepository;
     private final UserRepository userRepository;
     public boolean isOnboardingCompleted(String username){
-        return fitnessProfileRepository.findByUsername(username).map(
+        return fitnessProfileRepository.findByUserUsername(username).map(
                 p->p.getGender()!=null &&
                         p.getAge()!=null &&
                         p.getHeightCm()!=null &&
