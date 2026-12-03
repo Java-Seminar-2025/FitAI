@@ -18,29 +18,32 @@
 
 <header class="fixed inset-x-0 top-4 z-50 px-4">
     <nav class="nav-pill mx-auto flex max-w-6xl items-center justify-between rounded-full px-5 py-3">
-        <a href="#top" class="font-display text-xl font-extrabold">
+        <a href="/" class="font-display text-xl font-extrabold">
             Fit<span class="text-sky-400">AI</span>
         </a>
 
         <div class="hidden items-center gap-6 text-sm text-slate-300 md:flex">
-            <a href="#dashboard-preview" class="hover:text-white">Dashboard</a>
-            <a href="#exercise-library" class="hover:text-white">Exercises</a>
-            <a href="#tools-card" class="hover:text-white">Tools</a>
-            <a href="#features" class="hover:text-white">Features</a>
+            <a href="/" class="hover:text-white">Home</a>
+            <a href="/exercises" class="hover:text-white">Exercises</a>
+            <a href="/workout-plans" class="hover:text-white">Workout plans</a>
+            <a href="/tools" class="hover:text-white">Tools</a>
+            <a href="/workouts" class="hover:text-white">Start Workout</a>
         </div>
 
         <div class="flex items-center gap-3">
+            <span th:if="${username != null}"
+                  class="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-4 py-2 text-sm font-medium text-emerald-300"
+                  th:text="${username}">
+                Username
+            </span>
+
             <a th:if="${username == null}" href="/login"
                class="rounded-full bg-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-400">
                 Login
             </a>
-            <a th:if="${username == null}" href="/register"
-               class="hidden rounded-full border border-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/10 sm:inline-flex">
-                Sign up
-            </a>
 
             <button th:if="${username != null}" type="button" id="logoutBtn"
-                    class="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+                    class="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20">
                 Logout
             </button>
         </div>
