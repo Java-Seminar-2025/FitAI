@@ -1,42 +1,219 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FitAI - Smart Workout Tracker</title>
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-<div class="page-bg"></div>
-<div th:replace="~{fragments/navbar :: navbar('home')}"></div>
+    <title>FitAI — Your training dashboard</title>
 
-<main class="main-content">
-    <section class="hero">
-        <div class="hero-badge">Smart workout planning &amp; exercise tracking</div>
-        <h1>The workout tracker<br>that adapts to <span>your training.</span></h1>
-        <p th:if="${username == null}">
-            FitAI helps you structure workout plans, track every session and exercise,
-            and keep your training organized in one place.
-        </p>
-        <p th:if="${username != null}">
-            Welcome back, <strong th:text="${username}">Athlete</strong>. Ready for your next session?
-        </p>
-        <div class="hero-actions" th:if="${username == null}">
-            <a href="/register" class="btn-primary">Create free account →</a>
-            <a href="/login" class="btn-secondary">Login</a>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="dashboard-page min-h-screen text-slate-100">
+<div class="page-bg"></div>
+
+<header class="fixed inset-x-0 top-4 z-50 px-4">
+    <nav class="nav-pill mx-auto flex max-w-6xl items-center justify-between rounded-full px-5 py-3">
+        <a href="#top" class="font-display text-xl font-extrabold">
+            Fit<span class="text-sky-400">AI</span>
+        </a>
+
+        <div class="hidden items-center gap-6 text-sm text-slate-300 md:flex">
+            <a href="#dashboard-preview" class="hover:text-white">Dashboard</a>
+            <a href="#exercise-library" class="hover:text-white">Exercises</a>
+            <a href="#tools-card" class="hover:text-white">Tools</a>
+            <a href="#features" class="hover:text-white">Features</a>
         </div>
-        <div class="hero-actions" th:if="${username != null}">
-            <a href="/workout-plans" class="btn-primary">My Workout Plans →</a>
-            <a href="/exercises" class="btn-secondary">Browse Exercises</a>
+
+        <div class="flex items-center gap-3">
+            <a th:if="${username == null}" href="/login"
+               class="rounded-full bg-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-400">
+                Login
+            </a>
+            <a th:if="${username == null}" href="/register"
+               class="hidden rounded-full border border-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/10 sm:inline-flex">
+                Sign up
+            </a>
+
+            <button th:if="${username != null}" type="button" id="logoutBtn"
+                    class="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold hover:bg-white/20">
+                Logout
+            </button>
         </div>
-        <div class="hero-meta">
-            <span>Workout plans</span>
-            <span>•</span>
-            <span>Exercise tracking</span>
-            <span>•</span>
-            <span>Built for consistency</span>
+    </nav>
+</header>
+
+<main id="top">
+    <section class="relative flex min-h-[78vh] items-center justify-center overflow-hidden px-5 pb-16 pt-32 text-center">
+        <div class="max-w-3xl">
+            <span class="mb-6 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300">
+                Your personal training dashboard
+            </span>
+
+            <h1 class="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
+                Train smarter.<br>
+                <span class="text-sky-400">Get stronger.</span>
+            </h1>
+
+            <p class="mx-auto mt-6 max-w-xl text-lg leading-8 text-slate-400">
+                Welcome back,
+                <strong class="text-white"
+                        th:text="${username != null ? username : 'athlete'}">athlete</strong>.
+                Ready for your next session?
+            </p>
+
+            <div class="mt-8 flex flex-wrap justify-center gap-3">
+                <a href="#dashboard-preview"
+                   class="rounded-xl bg-sky-500 px-6 py-3 font-semibold text-white hover:bg-sky-400">
+                    View my dashboard
+                </a>
+                <a href="#exercise-library"
+                   class="rounded-xl border border-white/10 bg-white/5 px-6 py-3 font-semibold hover:bg-white/10">
+                    Browse exercises
+                </a>
+            </div>
+
+            <p class="mt-8 text-sm text-slate-500">
+                Workout plans <span class="mx-2">•</span>
+                Exercise tracking <span class="mx-2">•</span>
+                Built for consistency
+            </p>
         </div>
     </section>
+
+    <section id="dashboard-preview" class="border-t border-white/5 px-5 py-20">
+        <div class="mx-auto max-w-6xl">
+            <div class="mb-10">
+                <p class="text-sm font-semibold uppercase tracking-widest text-sky-400">Command center</p>
+                <h2 class="mt-2 font-display text-3xl font-bold sm:text-4xl">Your training at a glance</h2>
+                <p class="mt-3 text-slate-400">
+                    A quick overview of your weekly consistency and next workout.
+                </p>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-5">
+                <article class="card rounded-2xl p-6 lg:col-span-3">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <p class="text-sm text-slate-400">CONSISTENCY &amp; GOAL</p>
+                            <h3 class="mt-2 font-display text-xl font-bold">Weekly training</h3>
+                        </div>
+                        <span class="rounded-full bg-sky-500/10 px-3 py-1 text-sm text-sky-300">
+                            Goal: 4 days
+                        </span>
+                    </div>
+
+                    <div class="my-8 flex items-center gap-6">
+                        <div class="flex h-32 w-32 shrink-0 flex-col items-center justify-center rounded-full border-[10px] border-sky-500/80">
+                            <strong class="font-display text-3xl">75%</strong>
+                            <span class="text-xs text-slate-400">3 / 4 days</span>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Good progress this week</p>
+                            <p class="mt-2 text-sm leading-6 text-slate-400">
+                                Keep your routine going. Your completed sessions will appear here.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-7 gap-2 text-center text-xs">
+                        <div class="rounded-lg bg-sky-500/15 p-3 text-sky-300">M<br>✓</div>
+                        <div class="rounded-lg bg-sky-500/15 p-3 text-sky-300">T<br>✓</div>
+                        <div class="rounded-lg bg-white/5 p-3 text-slate-500">W<br>—</div>
+                        <div class="rounded-lg bg-sky-500/15 p-3 text-sky-300">T<br>✓</div>
+                        <div class="rounded-lg bg-white/5 p-3 text-slate-500">F<br>—</div>
+                        <div class="rounded-lg bg-white/5 p-3 text-slate-500">S<br>—</div>
+                        <div class="rounded-lg bg-white/5 p-3 text-slate-500">S<br>—</div>
+                    </div>
+
+                    <div class="mt-6 border-t border-white/10 pt-5">
+                        <p class="text-sm text-slate-400">Next scheduled workout</p>
+                        <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+                            <strong class="font-display text-lg">Upper body</strong>
+                            <a href="#dashboard-preview"
+                               class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold hover:bg-sky-400">
+                                Start workout
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <article id="tools-card" class="card rounded-2xl p-6 lg:col-span-2">
+                    <p class="text-sm font-semibold uppercase tracking-widest text-sky-400">Body metrics</p>
+                    <h3 class="mt-2 font-display text-xl font-bold">Your profile</h3>
+                    <p class="mt-2 text-sm text-slate-400">
+                        Your personal metrics and goals will be shown here.
+                    </p>
+
+                    <div class="mt-6 grid grid-cols-2 gap-3">
+                        <div class="rounded-xl bg-black/20 p-4">
+                            <p class="text-sm text-slate-400">Weight</p>
+                            <p class="mt-1 font-display text-2xl font-bold">— <span class="text-sm">kg</span></p>
+                        </div>
+                        <div class="rounded-xl bg-black/20 p-4">
+                            <p class="text-sm text-slate-400">Height</p>
+                            <p class="mt-1 font-display text-2xl font-bold">— <span class="text-sm">cm</span></p>
+                        </div>
+                        <div class="rounded-xl bg-black/20 p-4">
+                            <p class="text-sm text-slate-400">BMI</p>
+                            <p class="mt-1 font-display text-2xl font-bold">—</p>
+                        </div>
+                        <div class="rounded-xl bg-black/20 p-4">
+                            <p class="text-sm text-slate-400">Goal</p>
+                            <p class="mt-1 font-display text-lg font-bold">—</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="exercise-library" class="border-t border-white/5 px-5 py-20">
+        <div class="mx-auto max-w-6xl">
+            <p class="text-sm font-semibold uppercase tracking-widest text-sky-400">Exercise library</p>
+            <h2 class="mt-2 font-display text-3xl font-bold">Popular exercises</h2>
+            <p class="mt-3 text-slate-400">
+                Exercise previews can live here until the separate Exercises page is ready.
+            </p>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <article class="card rounded-2xl p-5">
+                    <span class="text-sm text-sky-300">Chest</span>
+                    <h3 class="mt-2 font-display text-xl font-bold">Bench press</h3>
+                    <p class="mt-2 text-sm text-slate-400">Equipment: Barbell</p>
+                </article>
+
+                <article class="card rounded-2xl p-5">
+                    <span class="text-sm text-sky-300">Back</span>
+                    <h3 class="mt-2 font-display text-xl font-bold">Lat pulldown</h3>
+                    <p class="mt-2 text-sm text-slate-400">Equipment: Cable machine</p>
+                </article>
+
+                <article class="card rounded-2xl p-5">
+                    <span class="text-sm text-sky-300">Legs</span>
+                    <h3 class="mt-2 font-display text-xl font-bold">Goblet squat</h3>
+                    <p class="mt-2 text-sm text-slate-400">Equipment: Dumbbell</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="border-t border-white/5 px-5 py-12 text-center">
+        <p class="text-sm text-slate-500">FitAI — built for consistency.</p>
+    </section>
 </main>
+
+<script th:if="${username != null}">
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+        const response = await fetch("/api/auth/logout", { method: "POST" });
+        if (response.ok) {
+            window.location.href = "/login";
+        }
+    });
+</script>
 </body>
 </html>

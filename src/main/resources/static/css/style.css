@@ -396,3 +396,42 @@ select option {
         grid-template-columns: 1fr;
     }
 }
+
+.dashboard-page {
+    background-color: #070b12;
+    color: #f1f5f9;
+    font-family: "Inter", system-ui, sans-serif;
+}
+
+.dashboard-page h1,
+.dashboard-page h2,
+.dashboard-page h3,
+.dashboard-page .font-display {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+.dashboard-page .nav-pill {
+    background: rgba(10, 16, 27, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(18px);
+}
+
+.dashboard-page #dashboard-preview .card,
+.dashboard-page #exercise-library .card {
+    width: auto;
+    max-width: none;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: rgba(15, 23, 38, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+}
+
+.dashboard-page a {
+    transition: color 0.15s ease, background-color 0.15s ease,
+    border-color 0.15s ease, transform 0.15s ease;
+}
+
+.dashboard-page section[id] {
+    scroll-margin-top: 6rem;
+}
