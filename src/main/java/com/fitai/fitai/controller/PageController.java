@@ -63,9 +63,9 @@ public class PageController {
       return soon(model, "Tools", "tools");
    }
 
-   @GetMapping("/features")
+   @GetMapping("/workouts")
    public String features(Model model) {
-      return soon(model, "Features", "features");
+      return soon(model, "Workouts", "workouts");
    }
 
    private String soon(Model model, String title, String activePage) {
