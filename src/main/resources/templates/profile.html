@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitAI - Profile</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-bg"></div>
+<div th:replace="~{fragments/navbar :: navbar('profile')}"></div>
+
+<main class="main-content">
+    <div class="card card-wide">
+        <div class="card-header">
+            <h1>Your profile</h1>
+            <p>Your body metrics and training preferences</p>
+        </div>
+
+        <div class="profile-list">
+            <div class="profile-row">
+                <span>Gender</span>
+                <strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.gender(), '_', ' ')))}">—</strong>
+            </div>
+            <div class="profile-row">
+                <span>Age</span>
+                <strong th:text="${profile.age()}">—</strong>
+            </div>
+            <div class="profile-row">
+                <span>Height</span>
+                <strong th:text="${profile.heightCm() + ' cm'}">—</strong>
+            </div>
+            <div class="profile-row">
+                <span>Weight</span>
+                <strong th:text="${profile.weightKg() + ' kg'}">—</strong>
+            </div>
+            <div class="profile-row">
+                <span>BMI</span>
+                <strong th:text="${profile.bmi() != null ? profile.bmi() + ' (' + profile.bmiCategory() + ')' : '—'}">—</strong>
+            </div>
+            <div class="profile-row">
+                <span>Goal</span>
+                <strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.fitnessGoal(), '_', ' ')))}">—</strong>
+            </div>
+            <div class="profile-row">
+                <span>Activity level</span>
+                <strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.activityLevel(), '_', ' ')))}">—</strong>
+            </div>
+            <div class="profile-row">
+                <span>Training days</span>
+                <strong th:text="${profile.trainingDays() + ' per week'}">—</strong>
+            </div>
+            <div class="profile-row">
+                <span>Daily calories (target)</span>
+                <strong th:text="${profile.targetCalories() != null ? profile.targetCalories() + ' kcal' : '—'}">—</strong>
+            </div>
+        </div>
+
+        <a href="/profile/edit" class="btn-primary profile-edit">Edit data</a>
+    </div>
+
+    <div class="card card-wide">
+        <div class="card-header">
+            <h1>Account</h1>
+            <p>Change your email or password</p>
+        </div>
+        <form id="accountForm">
+            <label for="email">Email</label>
+            <input type="email" id="email" required>
+            <label for="newPassword">New password (optional)</label>
+            <input type="password" id="newPassword" minlength="6">
+            <button type="submit">Update account</button>
+        </form>
+        <div id="accountMessage" class="msg"></div>
+    </div>
+</main>
+
+<script>
+    const accountMessage = document.getElementById("accountMessage");
+
+    function show(text, type) {
+        accountMessage.textContent = text;
+        accountMessage.className = "msg " + type;
+    }
+
+    async function errorText(res, fallback) {
+        try {
+            const data = await res.json();
+            if (data.fields) {
+                return Object.entries(data.fields).map(([f, m]) => f + ": " + m).join(", ");
+            }
+            if (data.error) {
+                return data.error;
+            }
+        } catch (err) {}
+        return fallback + " (" + res.status + ").";
+    }
+
+    async function loadAccount() {
+        const res = await fetch("/api/users/me");
+        if (res.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
+        if (res.ok) {
+            document.getElementById("email").value = (await res.json()).email;
+        }
+    }
+
+    document.getElementById("accountForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const body = {email: document.getElementById("email").value};
+        const password = document.getElementById("newPassword").value;
+        if (password) {
+            body.password = password;
+        }
+        const res = await fetch("/api/users/me", {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            document.getElementById("newPassword").value = "";
+            show("Account updated.", "ok");
+            return;
+        }
+        show(await errorText(res, "Update failed"), "error");
+    });
+
+    loadAccount();
+</script>
+</body>
+</html>

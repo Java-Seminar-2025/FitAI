@@ -16,42 +16,10 @@
 <body class="dashboard-page min-h-screen text-slate-100">
 <div class="page-bg"></div>
 
-<header class="fixed inset-x-0 top-4 z-50 px-4">
-    <nav class="nav-pill mx-auto flex max-w-6xl items-center justify-between rounded-full px-5 py-3">
-        <a href="/" class="font-display text-xl font-extrabold">
-            Fit<span class="text-sky-400">AI</span>
-        </a>
-
-        <div class="hidden items-center gap-6 text-sm text-slate-300 md:flex">
-            <a href="/" class="hover:text-white">Home</a>
-            <a href="/exercises" class="hover:text-white">Exercises</a>
-            <a href="/workout-plans" class="hover:text-white">Workout plans</a>
-            <a href="/tools" class="hover:text-white">Tools</a>
-            <a href="/workouts" class="hover:text-white">Start Workout</a>
-        </div>
-
-        <div class="flex items-center gap-3">
-            <span th:if="${username != null}"
-                  class="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-4 py-2 text-sm font-medium text-emerald-300"
-                  th:text="${username}">
-                Username
-            </span>
-
-            <a th:if="${username == null}" href="/login"
-               class="rounded-full bg-sky-500 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-400">
-                Login
-            </a>
-
-            <button th:if="${username != null}" type="button" id="logoutBtn"
-                    class="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20">
-                Logout
-            </button>
-        </div>
-    </nav>
-</header>
+<div th:replace="~{fragments/navbar :: navbar('home')}"></div>
 
 <main id="top">
-    <section class="relative flex min-h-[78vh] items-center justify-center overflow-hidden px-5 pb-16 pt-32 text-center">
+    <section class="relative flex min-h-[78vh] items-center justify-center overflow-hidden px-5 pb-16 pt-16 text-center">
         <div class="max-w-3xl">
             <span class="mb-6 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300">
                 Your personal training dashboard
@@ -117,9 +85,16 @@
                         <h3 class="mt-2 font-display text-xl font-bold">Weekly training</h3>
 
                         <div class="mt-5 rounded-xl border border-white/5 bg-black/20 p-5">
-                            <p class="font-semibold">No workouts recorded yet</p>
-                            <p class="mt-2 text-sm leading-6 text-slate-400">
-                                Your weekly activity will appear here after you complete a workout.
+                            <p class="font-semibold">
+                                <span th:text="${profile.weeklyDone()}">0</span> of
+                                <span th:text="${profile.trainingDays()}">3</span> training days this week
+                            </p>
+                            <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                                <div class="h-full rounded-full bg-sky-500"
+                                     th:style="'width:' + ${profile.weeklyPercent()} + '%'"></div>
+                            </div>
+                            <p class="mt-3 text-sm leading-6 text-slate-400">
+                                Your weekly goal comes from your profile. Progress updates after you complete a workout.
                             </p>
                         </div>
                     </article>
@@ -136,17 +111,18 @@
                         <div class="mt-5 grid grid-cols-2 gap-3">
                             <a href="/profile" class="rounded-xl bg-black/20 p-4 hover:bg-white/10">
                                 <p class="text-sm text-slate-400">Weight</p>
-                                <p class="mt-1 font-display text-2xl font-bold">— <span class="text-sm">kg</span></p>
+                                <p class="mt-1 font-display text-2xl font-bold"><span th:text="${profile.weightKg()}">—</span> <span class="text-sm">kg</span></p>
                             </a>
 
                             <a href="/profile" class="rounded-xl bg-black/20 p-4 hover:bg-white/10">
                                 <p class="text-sm text-slate-400">Height</p>
-                                <p class="mt-1 font-display text-2xl font-bold">— <span class="text-sm">cm</span></p>
+                                <p class="mt-1 font-display text-2xl font-bold"><span th:text="${profile.heightCm()}">—</span> <span class="text-sm">cm</span></p>
                             </a>
 
                             <a href="/profile" class="col-span-2 rounded-xl bg-black/20 p-4 hover:bg-white/10">
                                 <p class="text-sm text-slate-400">Fitness goal</p>
-                                <p class="mt-1 font-display text-lg font-bold">Not set</p>
+                                <p class="mt-1 font-display text-lg font-bold"
+                                   th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.fitnessGoal(), '_', ' ')))}">Not set</p>
                             </a>
                         </div>
                     </article>
@@ -154,9 +130,28 @@
                     <article class="card rounded-2xl p-6">
                         <p class="text-sm font-semibold uppercase tracking-widest text-sky-400">Body metric</p>
                         <h3 class="mt-2 font-display text-xl font-bold">BMI</h3>
-                        <p class="mt-4 font-display text-3xl font-bold">—</p>
+                        <p class="mt-4 font-display text-3xl font-bold"
+                           th:text="${profile.bmi() != null ? profile.bmi() : '—'}">—</p>
+                        <p class="mt-1 text-sm font-semibold text-sky-300"
+                           th:text="${profile.bmiCategory()}">Normal weight</p>
                         <p class="mt-2 text-sm text-slate-400">
-                            BMI will appear when your profile measurements are available.
+                            BMI is only an estimate. It does not account for muscle mass.
+                        </p>
+                    </article>
+
+                    <article class="card rounded-2xl p-6">
+                        <p class="text-sm font-semibold uppercase tracking-widest text-sky-400">Nutrition</p>
+                        <h3 class="mt-2 font-display text-xl font-bold">Daily calories</h3>
+                        <p class="mt-4 font-display text-3xl font-bold">
+                            <span th:text="${profile.targetCalories() != null ? profile.targetCalories() : '—'}">—</span>
+                            <span class="text-sm">kcal</span>
+                        </p>
+                        <p class="mt-1 text-sm text-slate-400">
+                            Target for your goal. Maintenance:
+                            <span th:text="${profile.maintenanceCalories() != null ? profile.maintenanceCalories() : '—'}">—</span> kcal.
+                        </p>
+                        <p class="mt-2 text-xs text-slate-500">
+                            Estimate based on the Mifflin-St Jeor formula. Not medical advice.
                         </p>
                     </article>
                 </div>
@@ -199,13 +194,5 @@
     </section>
 </main>
 
-<script th:if="${username != null}">
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-        const response = await fetch("/api/auth/logout", { method: "POST" });
-        if (response.ok) {
-            window.location.href = "/login";
-        }
-    });
-</script>
 </body>
 </html>

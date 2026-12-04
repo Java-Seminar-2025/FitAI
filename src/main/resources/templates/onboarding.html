@@ -8,15 +8,15 @@
 </head>
 <body>
 <div class="page-bg"></div>
-<div th:replace="~{fragments/navbar :: navbar('onboarding')}"></div>
+<div th:replace="~{fragments/navbar :: brandbar}"></div>
 
 <main class="main-content">
     <div class="card card-wide">
         <div class="card-header">
-            <h1>Set up your profile</h1>
+            <h1 th:text="${editMode} ? 'Edit your data' : 'Set up your profile'">Set up your profile</h1>
             <p>This helps FitAI personalize your workout plans</p>
         </div>
-        <form id="onboardingForm">
+        <form id="onboardingForm" th:attr="data-edit=${editMode}">
             <div class="form-grid">
                 <div>
                     <label for="gender">Gender</label>
@@ -38,7 +38,7 @@
                 </div>
                 <div>
                     <label for="weightKg">Weight (kg)</label>
-                    <input type="number" id="weightKg" min="30.0" max="300.0" step="0.1" required>
+                    <input type="number" id="weightKg" min="30" max="300" step="0.1" required>
                 </div>
                 <div>
                     <label for="fitnessGoal">Goal</label>
@@ -67,13 +67,31 @@
             <button type="submit">Save and continue</button>
         </form>
         <div id="message" class="msg"></div>
+        <div class="link" th:if="${editMode}"><a href="/profile">Cancel</a></div>
     </div>
 </main>
 
 <script>
+    const form = document.getElementById("onboardingForm");
     const message = document.getElementById("message");
+    const editMode = form.dataset.edit === "true";
 
-    document.getElementById("onboardingForm").addEventListener("submit", async (e) => {
+    async function prefill() {
+        const res = await fetch("/api/profile");
+        if (!res.ok) {
+            return;
+        }
+        const p = await res.json();
+        document.getElementById("gender").value = p.gender;
+        document.getElementById("age").value = p.age;
+        document.getElementById("heightCm").value = p.heightCm;
+        document.getElementById("weightKg").value = p.weightKg;
+        document.getElementById("fitnessGoal").value = p.fitnessGoal;
+        document.getElementById("activityLevel").value = p.activityLevel;
+        document.getElementById("trainingDays").value = p.trainingDays;
+    }
+
+    form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const res = await fetch("/api/users/onboarding", {
             method: "POST",
@@ -89,7 +107,7 @@
             })
         });
         if (res.ok) {
-            window.location.href = "/";
+            window.location.href = editMode ? "/profile" : "/home";
             return;
         }
         if (res.status === 401) {
@@ -108,6 +126,10 @@
         message.textContent = text;
         message.className = "msg error";
     });
+
+    if (editMode) {
+        prefill();
+    }
 </script>
 </body>
 </html>

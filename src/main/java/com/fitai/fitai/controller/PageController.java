@@ -1,6 +1,8 @@
 package com.fitai.fitai.controller;
 
 import com.fitai.fitai.service.OnboardingService;
+import com.fitai.fitai.service.ProfileService;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,7 +15,11 @@ import java.security.Principal;
 @RequiredArgsConstructor
 public class PageController {
 
+   // "dozvola" za otvaranje onboarding stranice kad je profil već popunjen
+   private static final String EDIT_FLAG = "editProfile";
+
    private final OnboardingService onboardingService;
+   private final ProfileService profileService;
 
    @ModelAttribute("username")
    public String username(Principal principal) {
@@ -26,16 +32,40 @@ public class PageController {
    }
 
    @GetMapping("/home")
-   public String home(Principal principal) {
-      if (principal != null && !onboardingService.isOnboardingCompleted(principal.getName())) {
+   public String home(Principal principal, Model model, HttpSession session) {
+      session.removeAttribute(EDIT_FLAG);
+      if (!onboardingService.isOnboardingCompleted(principal.getName())) {
          return "redirect:/onboarding";
       }
+      model.addAttribute("profile", profileService.getProfile(principal.getName()));
       return "home";
    }
 
    @GetMapping("/onboarding")
-   public String onboarding() {
+   public String onboarding(Principal principal, Model model, HttpSession session) {
+      boolean completed = onboardingService.isOnboardingCompleted(principal.getName());
+      boolean editing = session.getAttribute(EDIT_FLAG) != null;
+      if (completed && !editing) {
+         return "redirect:/home";
+      }
+      model.addAttribute("editMode", completed);
       return "onboarding";
+   }
+
+   @GetMapping("/profile")
+   public String profile(Principal principal, Model model, HttpSession session) {
+      session.removeAttribute(EDIT_FLAG);
+      if (!onboardingService.isOnboardingCompleted(principal.getName())) {
+         return "redirect:/onboarding";
+      }
+      model.addAttribute("profile", profileService.getProfile(principal.getName()));
+      return "profile";
+   }
+
+   @GetMapping("/profile/edit")
+   public String editProfile(HttpSession session) {
+      session.setAttribute(EDIT_FLAG, true);
+      return "redirect:/onboarding";
    }
 
    @GetMapping("/login")
@@ -64,7 +94,7 @@ public class PageController {
    }
 
    @GetMapping("/workouts")
-   public String features(Model model) {
+   public String workouts(Model model) {
       return soon(model, "Workouts", "workouts");
    }
 
