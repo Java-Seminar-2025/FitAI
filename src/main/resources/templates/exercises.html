@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitAI — Exercise library</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="dashboard-page min-h-screen text-slate-100">
+<div class="page-bg"></div>
+
+<div th:replace="~{fragments/navbar :: navbar('exercises')}"></div>
+
+<main id="top">
+    <section class="relative px-5 pb-12 pt-16 text-center">
+        <div class="mx-auto max-w-3xl">
+            <span class="mb-5 inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-slate-300">
+                Exercise library
+            </span>
+
+            <h1 class="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">
+                Every movement,<br>
+                <span class="text-sky-400">done right.</span>
+            </h1>
+
+            <p class="mx-auto mt-5 max-w-xl text-base leading-7 text-slate-400 sm:text-lg">
+                Filter exercises by muscle group, check target muscle and equipment, and open any exercise to inspect its demonstration GIF and form guide.
+            </p>
+        </div>
+    </section>
+
+    <section class="border-t border-white/5 px-5 py-12">
+        <div class="mx-auto max-w-6xl">
+            <div class="card rounded-2xl p-5 sm:p-6">
+                <div class="flex flex-col gap-4">
+                    <input type="text"
+                           id="searchInput"
+                           placeholder="Search exercises (e.g. Bench press, Squat, Curl)..."
+                           class="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-sky-400">
+
+                    <div id="filterButtons" class="flex flex-wrap gap-2">
+                        <button type="button" data-group="ALL"
+                                class="filter-btn rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white">
+                            All
+                        </button>
+                        <button type="button" data-group="CHEST"
+                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Chest
+                        </button>
+                        <button type="button" data-group="BACK"
+                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Back
+                        </button>
+                        <button type="button" data-group="SHOULDERS"
+                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Shoulders
+                        </button>
+                        <button type="button" data-group="BICEPS"
+                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Biceps
+                        </button>
+                        <button type="button" data-group="TRICEPS"
+                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Triceps
+                        </button>
+                        <button type="button" data-group="FOREARMS"
+                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Forearms
+                        </button>
+                        <button type="button" data-group="LEGS"
+                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Legs
+                        </button>
+                        <button type="button" data-group="ABS"
+                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Abs
+                        </button>
+                        <button type="button" data-group="CARDIO"
+                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Cardio
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="exercisesGrid" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+        </div>
+    </section>
+
+    <section class="border-t border-white/5 px-5 py-12 text-center">
+        <p class="text-sm text-slate-500">FitAI — built for consistency.</p>
+    </section>
+</main>
+
+<!-- Exercise detail modal -->
+<div id="exerciseModal"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div class="card relative w-full max-w-2xl rounded-2xl p-6 sm:p-8">
+        <button type="button"
+                id="closeModalBtn"
+                aria-label="Close modal"
+                class="absolute right-5 top-5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm font-semibold text-slate-300 hover:bg-white/10">
+            ✕
+        </button>
+
+        <p id="modalMuscleBadge" class="text-xs font-semibold uppercase tracking-widest text-sky-400">
+            MUSCLE GROUP
+        </p>
+        <h2 id="modalTitle" class="mt-1 pr-10 font-display text-2xl font-bold text-white sm:text-3xl">
+            Exercise name
+        </h2>
+        <p id="modalEquipment" class="mt-2 text-sm text-slate-400">
+            Equipment: —
+        </p>
+
+        <div id="modalGifWrapper"
+             class="mt-6 flex min-h-[240px] items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black/30 p-4">
+        </div>
+
+        <div class="mt-6 rounded-xl border border-white/5 bg-black/20 p-4">
+            <p class="text-xs font-semibold uppercase tracking-widest text-sky-400">How to perform</p>
+            <p id="modalDescription" class="mt-2 text-sm leading-6 text-slate-300"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedGroup = 'ALL';
+    let searchQuery = '';
+
+    const grid = document.getElementById('exercisesGrid');
+    const searchInput = document.getElementById('searchInput');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    const modal = document.getElementById('exerciseModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalMuscleBadge = document.getElementById('modalMuscleBadge');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalEquipment = document.getElementById('modalEquipment');
+    const modalGifWrapper = document.getElementById('modalGifWrapper');
+    const modalDescription = document.getElementById('modalDescription');
+
+    function formatLabel(value) {
+        if (!value) return 'General';
+        return value
+            .toLowerCase()
+            .replaceAll('_', ' ')
+            .replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function setActiveButton(activeBtn) {
+        filterButtons.forEach(btn => {
+            btn.className = 'filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10';
+        });
+        activeBtn.className = 'filter-btn rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white';
+    }
+
+    async function loadExercises() {
+        try {
+            const params = new URLSearchParams();
+            if (selectedGroup && selectedGroup !== 'ALL') {
+                params.append('muscleGroup', selectedGroup);
+            }
+            if (searchQuery.trim() !== '') {
+                params.append('search', searchQuery.trim());
+            }
+
+            const queryString = params.toString();
+            const url = queryString ? `/api/exercises?${queryString}` : '/api/exercises';
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error('Failed to load exercises');
+            }
+            const exercises = await response.json();
+            renderExercises(exercises);
+        } catch (err) {
+            grid.innerHTML = `
+                <div class="card col-span-full rounded-2xl p-6 text-center text-sm text-slate-400">
+                    Could not load exercises right now.
+                </div>`;
+        }
+    }
+
+    function renderExercises(exercises) {
+        if (!exercises || exercises.length === 0) {
+            grid.innerHTML = `
+                <div class="card col-span-full rounded-2xl p-8 text-center text-sm text-slate-400">
+                    No exercises match this filter yet.
+                </div>`;
+            return;
+        }
+
+        grid.innerHTML = '';
+        exercises.forEach(ex => {
+            const article = document.createElement('article');
+            article.className = 'card flex cursor-pointer flex-col justify-between rounded-2xl p-5 transition hover:border-sky-400/40 hover:bg-white/[0.04]';
+            article.innerHTML = `
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">
+                        ${formatLabel(ex.muscleGroup)}
+                    </span>
+                    <h3 class="mt-2 font-display text-xl font-bold text-white">
+                        ${ex.name}
+                    </h3>
+                    <p class="mt-2 text-sm text-slate-400">
+                        Equipment: ${formatLabel(ex.equipment)}
+                    </p>
+                </div>
+                <div class="mt-5 text-sm font-semibold text-sky-300">
+                    View GIF &amp; instructions →
+                </div>
+            `;
+            article.addEventListener('click', () => openExerciseModal(ex.id));
+            grid.appendChild(article);
+        });
+    }
+
+    async function openExerciseModal(id) {
+        try {
+            const response = await fetch(`/api/exercises/${id}`);
+            if (!response.ok) return;
+            const ex = await response.json();
+
+            modalMuscleBadge.textContent = formatLabel(ex.muscleGroup);
+            modalTitle.textContent = ex.name;
+            modalEquipment.textContent = `Equipment: ${formatLabel(ex.equipment)}`;
+            modalDescription.textContent = ex.description || 'No description available.';
+
+            modalGifWrapper.innerHTML = '';
+            if (ex.gifUrl) {
+                const img = document.createElement('img');
+                img.src = ex.gifUrl;
+                img.alt = `${ex.name} demonstration`;
+                img.className = 'max-h-72 w-auto rounded-lg object-contain';
+                img.onerror = () => {
+                    modalGifWrapper.innerHTML = `
+                        <p class="text-center text-sm text-slate-400">
+                            GIF file not added yet (<span class="text-sky-300">${ex.gifUrl}</span>).
+                        </p>`;
+                };
+                modalGifWrapper.appendChild(img);
+            } else {
+                modalGifWrapper.innerHTML = `
+                    <p class="text-center text-sm text-slate-400">
+                        Demonstration GIF coming soon.
+                    </p>`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            selectedGroup = btn.dataset.group;
+            setActiveButton(btn);
+            loadExercises();
+        });
+    });
+
+    searchInput.addEventListener('input', e => {
+        searchQuery = e.target.value;
+        loadExercises();
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', e => {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    loadExercises();
+</script>
+</body>
+</html>

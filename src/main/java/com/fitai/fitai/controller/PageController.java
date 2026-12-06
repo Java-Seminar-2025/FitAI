@@ -79,8 +79,11 @@ public class PageController {
    }
 
    @GetMapping("/exercises")
-   public String exercises(Model model) {
-      return soon(model, "Exercises", "exercises");
+   public String exercises(Principal principal, Model model) {
+      if (principal != null) {
+         model.addAttribute("username", principal.getName());
+      }
+      return "exercises";
    }
 
    @GetMapping("/workout-plans")
