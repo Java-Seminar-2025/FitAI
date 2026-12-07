@@ -1,9 +1,9 @@
 package com.fitai.fitai.controller;
-import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
 
 import com.fitai.fitai.model.Exercise;
-import com.fitai.fitai.repository.ExerciseRepository;
+import com.fitai.fitai.service.ExerciseService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -11,10 +11,19 @@ import java.util.List;
 @RequestMapping("/api/exercises")
 @RequiredArgsConstructor
 public class ExerciseController {
-    private ExerciseRepository repo;
+
+    private final ExerciseService exerciseService;
 
     @GetMapping
-    public List<Exercise> all() {return repo.findAll();}
-    @PostMapping
-    public Exercise add(@RequestBody Exercise e) {return repo.save(e);}
+    public List<Exercise> getExercises(
+            @RequestParam(required = false) String muscleGroup,
+            @RequestParam(required = false) String search
+    ) {
+        return exerciseService.getExercises(muscleGroup, search);
+    }
+
+    @GetMapping("/{id}")
+    public Exercise getExerciseById(@PathVariable Integer id) {
+        return exerciseService.getExerciseById(id);
+    }
 }

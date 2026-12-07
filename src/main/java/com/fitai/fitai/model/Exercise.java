@@ -13,4 +13,6 @@ public class Exercise {
     @Column(length=1000)
     private String description;
     private String equipment;
+    @Column(length = 500)
+    private String gifUrl;
 }
