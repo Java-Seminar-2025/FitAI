@@ -1,8 +1,8 @@
 package com.fitai.fitai.dto;
 
 public record ExerciseScanResponse(
-        boolean validImage,
-        Long matchedExerciseId,
+        boolean validFitnessImage,
+        Integer matchedExerciseId,
         String macthedExerciseName,
         String gifUrl,
         String detectedName,
