@@ -1,6 +1,7 @@
 package com.fitai.fitai.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fitai.fitai.dto.ExerciseCatalogItem;
 import com.fitai.fitai.dto.ExerciseScanResponse;
 import com.fitai.fitai.repository.ExerciseRepository;
@@ -56,39 +57,35 @@ public class ExerciseScannerService {
                                 - If the image is not gym equipment or an exercise, set validFitnessImage to false and matchedExerciseId to null.
       - If recognized but not in the catalog, set matchedExerciseId to null 
       and provide a standard English name in detectedName.""".formatted(objectMapper.writeValueAsString(catalog));
-        Map<String,Object> requestBody=Map.of(
-                "contents",List.of(
-                        Map.of(
-                                "role","user",
-                                "parts",List.of(
-                                        Map.of("inlineData",Map.of(
-                                                "mimeType",mimeType,
-                                                "data",base64Image
-                                        )),
-                                        Map.of("text",prompt)
-                                )
-                        )
-                ),
-                "generationConfig",Map.of(
-                        "responseMimeType","application/json",
-                        "responseSchema",Map.of(
-                                "type","OBJECT",
-                                "properties",Map.of(
-                                        "validFitnessImage", Map.of("type", "BOOLEAN"),
-                                        "matchedExerciseId", Map.of("type", "INTEGER", "nullable", true),
-                                        "detectedName", Map.of("type", "STRING"),
-                                        "confidence", Map.of("type", "NUMBER")
-                                ),
-                                "required",List.of(
-                                        "validFitnessImage",
-                                        "matchedExerciseId",
-                                        "detectedName",
-                                        "confidence"
-                                )
-                        )
-                )
 
+        GeminiGenerateContentRequest requestBody=new GeminiGenerateContentRequest(
+                List.of(
+                        new GeminiGenerateContentRequest.Content(
+                                "user",List.of(
+                                        new GeminiGenerateContentRequest.Part(
+                                                new GeminiGenerateContentRequest.InlineData(mimeType,base64Image),null
+                                        ),
+                                        new GeminiGenerateContentRequest.Part(null,prompt)
+                        )
+                        )
+                ),new GeminiGenerateContentRequest.GenerationConfig(
+                        "application/json",
+                new GeminiGenerateContentRequest.ResponseSchema(
+                        "OBJECT",Map.of(
+                        "validFitnessImage", new GeminiGenerateContentRequest.SchemaProperty("BOOLEAN",null),
+                        "matchedExerciseId",new GeminiGenerateContentRequest.SchemaProperty("INTEGER",true),
+                        "detectedName", new GeminiGenerateContentRequest.SchemaProperty("STRING",null),
+                        "confidence", new GeminiGenerateContentRequest.SchemaProperty("NUMBER",null)
+                ),List.of(
+                        "validFitnessImage",
+                        "matchedExerciseId",
+                        "detectedName",
+                        "confidence"
+                )
+                )
+        )
         );
+
         String rawResponse=restClient.post()
                 .uri(apiUrl)
                 .header("x-goog-api-key",apiKey)
@@ -104,7 +101,13 @@ public class ExerciseScannerService {
         boolean validImage=aiResult.path("validFitnessImage").asBoolean(false);
         String detectedName=aiResult.path("detectedName").asText("");
         double confidence=aiResult.path("confidence").asDouble(0.0);
-        Integer matchedId=aiResult.path("matchedExerciseId").asInt();
+        JsonNode matchedNode=aiResult.path("matchedExerciseId");
+        Integer matchedId;
+        if (matchedNode.isMissingNode() || matchedNode.isNull()){
+            matchedId=null;
+        }else{
+            matchedId= matchedNode.asInt();
+        }
         if (matchedId!=null){
             return exerciseRepository.findById(matchedId).map(
                     ex->new ExerciseScanResponse(
@@ -133,4 +136,41 @@ public class ExerciseScannerService {
                 confidence
         );
     }
+
+    private record GeminiGenerateContentRequest(
+            List<Content> contents,
+            GenerationConfig generationConfig
+    ) {
+        private record Content(
+                String role,
+                List<Part> parts
+        ) {}
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private record Part(
+                InlineData inlineData,
+                String text
+        ) {}
+
+        private record InlineData(
+                String mimeType,
+                String data
+        ) {}
+
+        private record GenerationConfig(
+                String responseMimeType,
+                ResponseSchema responseSchema
+        ) {}
+
+        private record ResponseSchema(
+                String type,
+                Map<String, SchemaProperty> properties,
+                List<String> required
+        ) {}
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        private record SchemaProperty(
+                String type,
+                Boolean nullable
+        ) {}
+    }
+
 }
