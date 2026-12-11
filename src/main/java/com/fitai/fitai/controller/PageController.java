@@ -92,8 +92,8 @@ public class PageController {
    }
 
    @GetMapping("/tools")
-   public String tools(Model model) {
-      return soon(model, "Tools", "tools");
+   public String tools() {
+      return "tools";
    }
 
    @GetMapping("/workouts")

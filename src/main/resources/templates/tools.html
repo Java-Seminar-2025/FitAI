@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitAI — AI Exercise Scanner</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="dashboard-page min-h-screen text-slate-100">
+<div class="page-bg"></div>
+
+<div th:replace="~{fragments/navbar :: navbar('tools')}"></div>
+
+<main class="main-content">
+    <section class="card card-wide">
+        <div class="card-header">
+            <h1 class="font-display">AI Exercise Scanner</h1>
+            <p>Prepoznaj spravu ili vježbu pomoću fotografije</p>
+        </div>
+
+        <ul class="scanner-steps">
+            <li><span class="scanner-step-num">1</span><span>Odaberi jasnu fotografiju sprave u teretani ili osobe koja izvodi vježbu.</span></li>
+            <li><span class="scanner-step-num">2</span><span>Provjeri prikaz odabrane slike i klikni gumb <strong>Upload</strong> za analizu.</span></li>
+            <li><span class="scanner-step-num">3</span><span>Prikazat će se naziv prepoznate vježbe i demonstracija iz baze ako postoji podudaranje.</span></li>
+        </ul>
+
+        <label for="imageInput" class="scanner-dropzone" id="uploadLabel">
+            <strong>Klikni za odabir slike</strong>
+            <span>Podržani formati: JPG, PNG, WEBP</span>
+        </label>
+        <input type="file" id="imageInput" class="scanner-file-input" accept="image/*" />
+
+        <div class="scanner-preview" id="previewWrapper">
+            <img id="previewImg" class="scanner-preview-img" alt="Pregled odabrane slike" />
+            <div class="scanner-file-meta">
+                <span id="fileName">slika.jpg</span>
+                <button type="button" class="scanner-change-btn" id="changeBtn">Promijeni sliku</button>
+            </div>
+        </div>
+
+        <button type="button" class="btn-primary scanner-submit" id="uploadBtn" disabled>Upload</button>
+    </section>
+
+    <section class="card card-wide scanner-result" id="resultCard"></section>
+</main>
+
+<script th:inline="javascript">
+    const scanEndpoint = /*[[@{/api/tools/scan}]]*/ "/api/tools/scan";
+    const imageInput = document.getElementById("imageInput");
+    const uploadLabel = document.getElementById("uploadLabel");
+    const previewWrapper = document.getElementById("previewWrapper");
+    const previewImg = document.getElementById("previewImg");
+    const fileNameEl = document.getElementById("fileName");
+    const changeBtn = document.getElementById("changeBtn");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const resultCard = document.getElementById("resultCard");
+
+    let selectedFile = null;
+
+    function handleFileSelect(file) {
+        if (!file) return;
+        selectedFile = file;
+        fileNameEl.textContent = file.name;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            uploadLabel.style.display = "none";
+            previewWrapper.classList.add("visible");
+            uploadBtn.disabled = false;
+            resultCard.classList.remove("visible");
+        };
+        reader.readAsDataURL(file);
+    }
+
+    imageInput.addEventListener("change", (e) => {
+        handleFileSelect(e.target.files[0]);
+    });
+
+    changeBtn.addEventListener("click", () => {
+        imageInput.click();
+    });
+
+    uploadBtn.addEventListener("click", async () => {
+        if (!selectedFile) return;
+
+        const formData = new FormData();
+        formData.append("image", selectedFile);
+
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = "Analiziram...";
+        resultCard.classList.remove("visible");
+
+        try {
+            const response = await fetch(scanEndpoint, {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server vratio status ${response.status}`);
+            }
+
+            const data = await response.json();
+            renderResult(data);
+        } catch (err) {
+            resultCard.innerHTML = `
+                <span class="scanner-badge scanner-badge-invalid">Greška</span>
+                <h2 class="scanner-result-title font-display">Nije moguće obraditi sliku</h2>
+                <p class="scanner-result-sub">${escapeHtml(err.message)}</p>
+            `;
+            resultCard.classList.add("visible");
+        } finally {
+            uploadBtn.disabled = false;
+            uploadBtn.textContent = "Upload";
+        }
+    });
+
+    function renderResult(data) {
+        const confidencePct = Math.round((data.confidence || 0) * 100);
+
+        if (!data.validFitnessImage) {
+            resultCard.innerHTML = `
+                <span class="scanner-badge scanner-badge-invalid">Nije fitness slika</span>
+                <h2 class="scanner-result-title font-display">Vježba nije prepoznata</h2>
+                <p class="scanner-result-sub">Na slici nije prepoznata sprava ni izvođenje vježbe. Pokušaj s drugom fotografijom.</p>
+            `;
+            resultCard.classList.add("visible");
+            return;
+        }
+
+        const displayTitle = data.exerciseName || data.detectedName || "Nepoznata vježba";
+        const isMatched = data.matchedExerciseId !== null && data.matchedExerciseId !== undefined;
+
+        const statusHtml = isMatched
+            ? `<span class="scanner-badge scanner-badge-match">Pronađeno u bazi</span>`
+            : `<span class="scanner-badge scanner-badge-unmatched">Prepoznato (nije u katalogu)</span>`;
+
+        const subHtml = isMatched && data.detectedName && data.detectedName !== data.exerciseName
+            ? `<p class="scanner-result-sub">AI detekcija: ${escapeHtml(data.detectedName)}</p>`
+            : (!isMatched
+                ? `<p class="scanner-result-sub">Vježba je prepoznata, ali trenutačno nema spremljenu demonstraciju u bazi.</p>`
+                : "");
+
+        const gifHtml = data.gifUrl
+            ? `<img src="${escapeHtml(data.gifUrl)}" alt="${escapeHtml(displayTitle)}" class="scanner-gif" />`
+            : "";
+
+        resultCard.innerHTML = `
+            ${statusHtml}
+            <h2 class="scanner-result-title font-display">${escapeHtml(displayTitle)}</h2>
+            ${subHtml}
+            ${gifHtml}
+            <div class="profile-row scanner-meta">
+                <span>Pouzdanost procjene</span>
+                <strong>${confidencePct}%</strong>
+            </div>
+        `;
+        resultCard.classList.add("visible");
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+</script>
+</body>
+</html>
