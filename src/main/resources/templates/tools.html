@@ -22,18 +22,17 @@
     <section class="card card-wide">
         <div class="card-header">
             <h1 class="font-display">AI Exercise Scanner</h1>
-            <p>Prepoznaj spravu ili vježbu pomoću fotografije</p>
+            <p>Recognize a equipment or exercise</p>
         </div>
 
         <ul class="scanner-steps">
-            <li><span class="scanner-step-num">1</span><span>Odaberi jasnu fotografiju sprave u teretani ili osobe koja izvodi vježbu.</span></li>
-            <li><span class="scanner-step-num">2</span><span>Provjeri prikaz odabrane slike i klikni gumb <strong>Upload</strong> za analizu.</span></li>
-            <li><span class="scanner-step-num">3</span><span>Prikazat će se naziv prepoznate vježbe i demonstracija iz baze ako postoji podudaranje.</span></li>
+            <li><span class="scanner-step-num">1</span><span>Choose a photo of equipment or a person doing exercise on equipment.</span></li>
+            <li><span class="scanner-step-num">2</span><span>Click an <strong>Upload</strong> for analysis.</span></li>
         </ul>
 
         <label for="imageInput" class="scanner-dropzone" id="uploadLabel">
-            <strong>Klikni za odabir slike</strong>
-            <span>Podržani formati: JPG, PNG, WEBP</span>
+            <strong>Press for uploading a photo</strong>
+            <span>Supported formats: JPG, PNG, WEBP</span>
         </label>
         <input type="file" id="imageInput" class="scanner-file-input" accept="image/*" />
 
@@ -41,7 +40,7 @@
             <img id="previewImg" class="scanner-preview-img" alt="Pregled odabrane slike" />
             <div class="scanner-file-meta">
                 <span id="fileName">slika.jpg</span>
-                <button type="button" class="scanner-change-btn" id="changeBtn">Promijeni sliku</button>
+                <button type="button" class="scanner-change-btn" id="changeBtn">Change photo</button>
             </div>
         </div>
 
@@ -95,7 +94,7 @@
         formData.append("image", selectedFile);
 
         uploadBtn.disabled = true;
-        uploadBtn.textContent = "Analiziram...";
+        uploadBtn.textContent = "Analysing...";
         resultCard.classList.remove("visible");
 
         try {
@@ -105,15 +104,15 @@
             });
 
             if (!response.ok) {
-                throw new Error(`Server vratio status ${response.status}`);
+                throw new Error(`Server responded with status ${response.status}`);
             }
 
             const data = await response.json();
             renderResult(data);
         } catch (err) {
             resultCard.innerHTML = `
-                <span class="scanner-badge scanner-badge-invalid">Greška</span>
-                <h2 class="scanner-result-title font-display">Nije moguće obraditi sliku</h2>
+                <span class="scanner-badge scanner-badge-invalid">Errror</span>
+                <h2 class="scanner-result-title font-display">Error while processing a photo</h2>
                 <p class="scanner-result-sub">${escapeHtml(err.message)}</p>
             `;
             resultCard.classList.add("visible");
@@ -128,25 +127,25 @@
 
         if (!data.validFitnessImage) {
             resultCard.innerHTML = `
-                <span class="scanner-badge scanner-badge-invalid">Nije fitness slika</span>
-                <h2 class="scanner-result-title font-display">Vježba nije prepoznata</h2>
-                <p class="scanner-result-sub">Na slici nije prepoznata sprava ni izvođenje vježbe. Pokušaj s drugom fotografijom.</p>
+                <span class="scanner-badge scanner-badge-invalid">Not a fitness image</span>
+                <h2 class="scanner-result-title font-display">Exercise not recognised</h2>
+                <p class="scanner-result-sub">The equipment or exercise is not recognized in the image. Try another photo..</p>
             `;
             resultCard.classList.add("visible");
             return;
         }
 
-        const displayTitle = data.exerciseName || data.detectedName || "Nepoznata vježba";
+        const displayTitle = data.exerciseName || data.detectedName || "Exercise not recognised";
         const isMatched = data.matchedExerciseId !== null && data.matchedExerciseId !== undefined;
 
         const statusHtml = isMatched
-            ? `<span class="scanner-badge scanner-badge-match">Pronađeno u bazi</span>`
-            : `<span class="scanner-badge scanner-badge-unmatched">Prepoznato (nije u katalogu)</span>`;
+            ? `<span class="scanner-badge scanner-badge-match">Found in database</span>`
+            : `<span class="scanner-badge scanner-badge-unmatched">Found (not in catalog)</span>`;
 
         const subHtml = isMatched && data.detectedName && data.detectedName !== data.exerciseName
-            ? `<p class="scanner-result-sub">AI detekcija: ${escapeHtml(data.detectedName)}</p>`
+            ? `<p class="scanner-result-sub">AI detection: ${escapeHtml(data.detectedName)}</p>`
             : (!isMatched
-                ? `<p class="scanner-result-sub">Vježba je prepoznata, ali trenutačno nema spremljenu demonstraciju u bazi.</p>`
+                ? `<p class="scanner-result-sub">Exercise is recognized, but not available in database.</p>`
                 : "");
 
         const gifHtml = data.gifUrl
@@ -159,7 +158,7 @@
             ${subHtml}
             ${gifHtml}
             <div class="profile-row scanner-meta">
-                <span>Pouzdanost procjene</span>
+                <span>Assessment reliability: </span>
                 <strong>${confidencePct}%</strong>
             </div>
         `;
