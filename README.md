@@ -60,7 +60,8 @@ Open **http://localhost:8080/** after starting.
 Requires Docker Desktop to be running.
 
 ```
-docker compose up --build
+docker compose up -d --build (for starting everything)
+docker compose up -d db (for starting only the database)
 ```
 
 Stop with `Ctrl+C`, then `docker compose down`.
