@@ -1,7 +1,6 @@
 package com.fitai.fitai.config;
 
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -26,7 +25,6 @@ public class SecurityConfig {
               .csrf(csrf -> csrf.disable())
               .headers(h -> h.frameOptions(f -> f.sameOrigin()))
               .authorizeHttpRequests(auth -> auth
-                      .requestMatchers(PathRequest.toH2Console()).permitAll()
                       .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                       .requestMatchers("/api/users/me").authenticated()
                       .requestMatchers("/login", "/register", "/css/**", "/js/**", "/images/**").permitAll()
