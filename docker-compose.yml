@@ -17,7 +17,5 @@ services:
       GOOGLE_API_KEY: ${GOOGLE_API_KEY}
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/fitai
     restart: on-failure
-    volumes:
-      - ./data:/app/data
 volumes:
     postgres_data:
