@@ -5,7 +5,7 @@
 The application allows users to create personal fitness profiles, generate AI-powered workout plans, explore exercises, identify gym equipment using AI, and track their workout history.
 
 FitAI is developed using **Java and Spring Boot**.
-
+ 
 ---
 
 ## 🚀 List of Features
@@ -36,7 +36,7 @@ Allows users to record completed workouts and review their training history, inc
 
 ### 6. Responsive User Interface
 Optimized for **desktop computers, tablets, and mobile browsers**.
-
+ 
 ---
 
 ## 🛠️ Technology Stack
@@ -47,7 +47,7 @@ Optimized for **desktop computers, tablets, and mobile browsers**.
 - **API Communication:** REST API
 - **Security:** Spring Security (session-based authentication, BCrypt password hashing, role-based access)
 - **Core Concepts:** Object-Oriented Programming, Java I/O, Collections, Interfaces and Exception Handling
-- **Database**: H2, Flyway database migration
+- **Database:** PostgreSQL 17, Flyway database migration
 - **Deployment:** Docker, Docker Compose
 
 ---
@@ -66,9 +66,18 @@ docker compose up --build
 Stop with `Ctrl+C`, then `docker compose down`.
 
 ### Without Docker
-Requires JDK 21.
+Requires JDK 21 and a running PostgreSQL database. The easiest way is to start only the database with Docker:
+
+```
+docker compose up -d db
+```
+
+By default the application connects to `localhost:5433` (database, username and password: `fitai`). To use a different database, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`.
+
+Then start the application:
 
 ```
 ./mvnw spring-boot:run
 ```
 (Windows PowerShell: `.\mvnw spring-boot:run`)
+ 

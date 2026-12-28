@@ -53,6 +53,9 @@
             window.location.href = "/";
         } else if (res.status === 401) {
             show("Invalid username or password.", "error");
+        } else if (res.status === 429) {
+            const data = await res.json();
+            show(data.error, "error");
         } else {
             show("Login failed (" + res.status + ").", "error");
         }

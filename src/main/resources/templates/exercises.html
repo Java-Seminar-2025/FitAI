@@ -11,9 +11,82 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Muscle group colors: every element sets --c (color) and --c-soft (tinted background) */
+        .exercise-page select { margin-top: 0; }
+
+        .exercise-page #filterPanel,
+        .exercise-page #exercisesGrid .card {
+            max-width: none;
+            width: auto;
+            padding: 1.25rem;
+        }
+
+        .exercise-page #exerciseModal .card {
+            max-width: 42rem;
+            padding: 1.5rem;
+        }
+
+        .mg-dot {
+            display: inline-block;
+            width: 0.6rem;
+            height: 0.6rem;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--c);
+        }
+
+        .mg-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .mg-chip:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .mg-chip.active {
+            color: #ffffff;
+            border-color: var(--c);
+            background: var(--c-soft);
+        }
+
+        .mg-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.2rem 0.7rem;
+            border-radius: 999px;
+            background: var(--c-soft);
+            color: var(--c);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .ex-card {
+            border-left: 3px solid var(--c);
+        }
+
+        .ex-card:hover {
+            border-color: var(--c);
+        }
+    </style>
 </head>
 
-<body class="dashboard-page min-h-screen text-slate-100">
+<body class="dashboard-page exercise-page min-h-screen text-slate-100">
 <div class="page-bg"></div>
 
 <div th:replace="~{fragments/navbar :: navbar('exercises')}"></div>
@@ -38,55 +111,29 @@
 
     <section class="border-t border-white/5 px-5 py-12">
         <div class="mx-auto max-w-6xl">
-            <div class="card rounded-2xl p-5 sm:p-6">
+            <div id="filterPanel" class="card rounded-2xl">
                 <div class="flex flex-col gap-4">
                     <input type="text"
                            id="searchInput"
                            placeholder="Search exercises (e.g. Bench press, Squat, Curl)..."
                            class="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-sky-400">
 
-                    <div id="filterButtons" class="flex flex-wrap gap-2">
-                        <button type="button" data-group="ALL"
-                                class="filter-btn rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white">
-                            All
+                    <div class="flex flex-wrap items-center gap-3">
+                        <select id="equipmentSelect"
+                                aria-label="Filter by equipment"
+                                class="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-slate-100 outline-none focus:border-sky-400 sm:w-60">
+                            <option value="">All equipment</option>
+                        </select>
+
+                        <button type="button" id="clearFilters"
+                                class="hidden rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-300 hover:bg-white/10">
+                            Clear filters
                         </button>
-                        <button type="button" data-group="CHEST"
-                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
-                            Chest
-                        </button>
-                        <button type="button" data-group="BACK"
-                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
-                            Back
-                        </button>
-                        <button type="button" data-group="SHOULDERS"
-                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
-                            Shoulders
-                        </button>
-                        <button type="button" data-group="BICEPS"
-                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
-                            Biceps
-                        </button>
-                        <button type="button" data-group="TRICEPS"
-                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
-                            Triceps
-                        </button>
-                        <button type="button" data-group="FOREARMS"
-                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
-                            Forearms
-                        </button>
-                        <button type="button" data-group="LEGS"
-                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
-                            Legs
-                        </button>
-                        <button type="button" data-group="ABS"
-                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
-                            Abs
-                        </button>
-                        <button type="button" data-group="CARDIO"
-                                class="filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10">
-                            Cardio
-                        </button>
+
+                        <p id="resultCount" class="text-sm text-slate-400 sm:ml-auto"></p>
                     </div>
+
+                    <div id="filterButtons" class="flex flex-wrap gap-2"></div>
                 </div>
             </div>
 
@@ -110,10 +157,8 @@
             ✕
         </button>
 
-        <p id="modalMuscleBadge" class="text-xs font-semibold uppercase tracking-widest text-sky-400">
-            MUSCLE GROUP
-        </p>
-        <h2 id="modalTitle" class="mt-1 pr-10 font-display text-2xl font-bold text-white sm:text-3xl">
+        <span id="modalMuscleBadge" class="mg-badge">MUSCLE GROUP</span>
+        <h2 id="modalTitle" class="mt-3 pr-10 font-display text-2xl font-bold text-white sm:text-3xl">
             Exercise name
         </h2>
         <p id="modalEquipment" class="mt-2 text-sm text-slate-400">
@@ -132,12 +177,33 @@
 </div>
 
 <script>
+    // ---- Muscle groups: single source of truth for labels and colors ----
+    const MUSCLES = [
+        { key: 'CHEST',     label: 'Chest',     color: '#ef4444' },
+        { key: 'BACK',      label: 'Back',      color: '#3b82f6' },
+        { key: 'SHOULDERS', label: 'Shoulders', color: '#f97316' },
+        { key: 'BICEPS',    label: 'Biceps',    color: '#a855f7' },
+        { key: 'TRICEPS',   label: 'Triceps',   color: '#ec4899' },
+        { key: 'FOREARMS',  label: 'Forearms',  color: '#14b8a6' },
+        { key: 'LEGS',      label: 'Legs',      color: '#22c55e' },
+        { key: 'ABS',       label: 'Abs',       color: '#eab308' },
+        { key: 'CARDIO',    label: 'Cardio',    color: '#06b6d4' }
+    ];
+    const DEFAULT_COLOR = '#94a3b8';
+
     let selectedGroup = 'ALL';
+    let selectedEquipment = '';
     let searchQuery = '';
+    let loadedExercises = [];
+    let lastRequest = 0;
+    let searchTimer;
 
     const grid = document.getElementById('exercisesGrid');
     const searchInput = document.getElementById('searchInput');
-    const filterButtons = document.querySelectorAll('.filter-btn');
+    const equipmentSelect = document.getElementById('equipmentSelect');
+    const clearBtn = document.getElementById('clearFilters');
+    const resultCount = document.getElementById('resultCount');
+    const chipsContainer = document.getElementById('filterButtons');
 
     const modal = document.getElementById('exerciseModal');
     const closeModalBtn = document.getElementById('closeModalBtn');
@@ -147,6 +213,7 @@
     const modalGifWrapper = document.getElementById('modalGifWrapper');
     const modalDescription = document.getElementById('modalDescription');
 
+    // ---- Helpers ----
     function formatLabel(value) {
         if (!value) return 'General';
         return value
@@ -155,17 +222,81 @@
             .replace(/\b\w/g, c => c.toUpperCase());
     }
 
-    function setActiveButton(activeBtn) {
-        filterButtons.forEach(btn => {
-            btn.className = 'filter-btn rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-white/10';
-        });
-        activeBtn.className = 'filter-btn rounded-xl bg-sky-500 px-4 py-2 text-sm font-semibold text-white';
+    function escapeHtml(value) {
+        const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        return String(value ?? '').replace(/[&<>"']/g, c => map[c]);
     }
 
+    function colorOf(group) {
+        const found = MUSCLES.find(m => m.key === (group || '').toUpperCase());
+        return found ? found.color : DEFAULT_COLOR;
+    }
+
+    function applyColor(element, color) {
+        element.style.setProperty('--c', color);
+        element.style.setProperty('--c-soft', color + '26');
+    }
+
+    // ---- Muscle group chips ----
+    function buildChips() {
+        const allChip = document.createElement('button');
+        allChip.type = 'button';
+        allChip.dataset.group = 'ALL';
+        allChip.className = 'mg-chip active';
+        allChip.textContent = 'All';
+        applyColor(allChip, '#cbd5e1');
+        chipsContainer.appendChild(allChip);
+
+        MUSCLES.forEach(m => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.dataset.group = m.key;
+            chip.className = 'mg-chip';
+            const dot = document.createElement('span');
+            dot.className = 'mg-dot';
+            chip.append(dot, document.createTextNode(m.label));
+            applyColor(chip, m.color);
+            chipsContainer.appendChild(chip);
+        });
+    }
+
+    function setActiveChip(groupKey) {
+        chipsContainer.querySelectorAll('.mg-chip').forEach(chip => {
+            chip.classList.toggle('active', chip.dataset.group === groupKey);
+        });
+    }
+
+    function updateClearButton() {
+        const filtersActive = selectedGroup !== 'ALL'
+            || selectedEquipment !== ''
+            || searchQuery.trim() !== '';
+        clearBtn.classList.toggle('hidden', !filtersActive);
+    }
+
+    // ---- Equipment dropdown (filled once from the full list) ----
+    async function populateEquipment() {
+        try {
+            const response = await fetch('/api/exercises');
+            if (!response.ok) return;
+            const all = await response.json();
+            const items = [...new Set(all.map(e => e.equipment).filter(Boolean))].sort();
+            items.forEach(eq => {
+                const option = document.createElement('option');
+                option.value = eq;
+                option.textContent = formatLabel(eq);
+                equipmentSelect.appendChild(option);
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    // ---- Loading and rendering ----
     async function loadExercises() {
+        const requestId = ++lastRequest;
         try {
             const params = new URLSearchParams();
-            if (selectedGroup && selectedGroup !== 'ALL') {
+            if (selectedGroup !== 'ALL') {
                 params.append('muscleGroup', selectedGroup);
             }
             if (searchQuery.trim() !== '') {
@@ -179,8 +310,11 @@
                 throw new Error('Failed to load exercises');
             }
             const exercises = await response.json();
-            renderExercises(exercises);
+            if (requestId !== lastRequest) return; // a newer request is already in flight
+            loadedExercises = exercises;
+            renderExercises();
         } catch (err) {
+            resultCount.textContent = '';
             grid.innerHTML = `
                 <div class="card col-span-full rounded-2xl p-6 text-center text-sm text-slate-400">
                     Could not load exercises right now.
@@ -188,29 +322,36 @@
         }
     }
 
-    function renderExercises(exercises) {
-        if (!exercises || exercises.length === 0) {
+    function renderExercises() {
+        const visible = selectedEquipment
+            ? loadedExercises.filter(e => e.equipment === selectedEquipment)
+            : loadedExercises;
+
+        resultCount.textContent = visible.length + (visible.length === 1 ? ' exercise' : ' exercises');
+
+        if (visible.length === 0) {
             grid.innerHTML = `
                 <div class="card col-span-full rounded-2xl p-8 text-center text-sm text-slate-400">
-                    No exercises match this filter yet.
+                    No exercises match these filters.
                 </div>`;
             return;
         }
 
         grid.innerHTML = '';
-        exercises.forEach(ex => {
+        visible.forEach(ex => {
             const article = document.createElement('article');
-            article.className = 'card flex cursor-pointer flex-col justify-between rounded-2xl p-5 transition hover:border-sky-400/40 hover:bg-white/[0.04]';
+            article.className = 'ex-card card flex cursor-pointer flex-col justify-between rounded-2xl transition hover:bg-white/[0.04]';
+            applyColor(article, colorOf(ex.muscleGroup));
             article.innerHTML = `
                 <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                        ${formatLabel(ex.muscleGroup)}
+                    <span class="mg-badge">
+                        <span class="mg-dot"></span>${escapeHtml(formatLabel(ex.muscleGroup))}
                     </span>
-                    <h3 class="mt-2 font-display text-xl font-bold text-white">
-                        ${ex.name}
+                    <h3 class="mt-3 font-display text-xl font-bold text-white">
+                        ${escapeHtml(ex.name)}
                     </h3>
                     <p class="mt-2 text-sm text-slate-400">
-                        Equipment: ${formatLabel(ex.equipment)}
+                        Equipment: ${escapeHtml(formatLabel(ex.equipment))}
                     </p>
                 </div>
                 <div class="mt-5 text-sm font-semibold text-sky-300">
@@ -222,13 +363,18 @@
         });
     }
 
+    // ---- Modal ----
     async function openExerciseModal(id) {
         try {
             const response = await fetch(`/api/exercises/${id}`);
             if (!response.ok) return;
             const ex = await response.json();
 
-            modalMuscleBadge.textContent = formatLabel(ex.muscleGroup);
+            applyColor(modalMuscleBadge, colorOf(ex.muscleGroup));
+            const dot = document.createElement('span');
+            dot.className = 'mg-dot';
+            modalMuscleBadge.replaceChildren(dot, document.createTextNode(formatLabel(ex.muscleGroup)));
+
             modalTitle.textContent = ex.name;
             modalEquipment.textContent = `Equipment: ${formatLabel(ex.equipment)}`;
             modalDescription.textContent = ex.description || 'No description available.';
@@ -242,7 +388,7 @@
                 img.onerror = () => {
                     modalGifWrapper.innerHTML = `
                         <p class="text-center text-sm text-slate-400">
-                            GIF file not added yet (<span class="text-sky-300">${ex.gifUrl}</span>).
+                            GIF file not added yet (<span class="text-sky-300">${escapeHtml(ex.gifUrl)}</span>).
                         </p>`;
                 };
                 modalGifWrapper.appendChild(img);
@@ -265,16 +411,37 @@
         modal.classList.remove('flex');
     }
 
-    filterButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            selectedGroup = btn.dataset.group;
-            setActiveButton(btn);
-            loadExercises();
-        });
+    // ---- Events ----
+    chipsContainer.addEventListener('click', e => {
+        const chip = e.target.closest('.mg-chip');
+        if (!chip) return;
+        selectedGroup = chip.dataset.group;
+        setActiveChip(selectedGroup);
+        updateClearButton();
+        loadExercises();
+    });
+
+    equipmentSelect.addEventListener('change', () => {
+        selectedEquipment = equipmentSelect.value;
+        updateClearButton();
+        renderExercises();
     });
 
     searchInput.addEventListener('input', e => {
         searchQuery = e.target.value;
+        updateClearButton();
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadExercises, 250);
+    });
+
+    clearBtn.addEventListener('click', () => {
+        selectedGroup = 'ALL';
+        selectedEquipment = '';
+        searchQuery = '';
+        searchInput.value = '';
+        equipmentSelect.value = '';
+        setActiveChip('ALL');
+        updateClearButton();
         loadExercises();
     });
 
@@ -286,6 +453,8 @@
         if (e.key === 'Escape') closeModal();
     });
 
+    buildChips();
+    populateEquipment();
     loadExercises();
 </script>
 </body>
