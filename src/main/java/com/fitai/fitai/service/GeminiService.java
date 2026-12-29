@@ -18,13 +18,38 @@ public class GeminiService {
 
    public String generateContent(String prompt) {
 
-      GenerateContentResponse response =
-              geminiClient.models.generateContent(
-                      MODEL,
-                      prompt,
-                      null
-              );
+      if (prompt == null || prompt.isBlank()) {
+         throw new IllegalArgumentException(
+                 "Gemini prompt cannot be empty."
+         );
+      }
 
-      return response.text();
+      try {
+         GenerateContentResponse response =
+                 geminiClient.models.generateContent(
+                         MODEL,
+                         prompt,
+                         null
+                 );
+
+         String responseText = response.text();
+
+         if (responseText == null || responseText.isBlank()) {
+            throw new IllegalStateException(
+                    "Gemini returned an empty response."
+            );
+         }
+
+         return responseText.trim();
+
+      } catch (IllegalArgumentException | IllegalStateException ex) {
+         throw ex;
+
+      } catch (Exception ex) {
+         throw new IllegalStateException(
+                 "Failed to communicate with Gemini API.",
+                 ex
+         );
+      }
    }
 }

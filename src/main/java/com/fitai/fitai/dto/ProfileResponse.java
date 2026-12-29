@@ -11,6 +11,7 @@ public record ProfileResponse(
         Double weightKg,
         FitnessGoal fitnessGoal,
         ActivityLevel activityLevel,
+        String experienceLevel,
         Integer trainingDays,
         Double bmi,
         String bmiCategory,

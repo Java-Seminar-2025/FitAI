@@ -52,6 +52,15 @@
                     </select>
                 </div>
                 <div>
+                    <label for="experienceLevel">Experience Level</label>
+                    <select id="experienceLevel" required>
+                        <option value="">Select experience level</option>
+                        <option value="BEGINNER">Beginner</option>
+                        <option value="INTERMEDIATE">Intermediate</option>
+                        <option value="ADVANCED">Advanced</option>
+                    </select>
+                </div>
+                <div>
                     <label for="activityLevel">Activity level</label>
                     <select id="activityLevel" required>
                         <option value="" disabled selected>Select...</option>
@@ -88,6 +97,7 @@
         document.getElementById("weightKg").value = p.weightKg;
         document.getElementById("fitnessGoal").value = p.fitnessGoal;
         document.getElementById("activityLevel").value = p.activityLevel;
+        document.getElementById("experienceLevel").value = p.experienceLevel;
         document.getElementById("trainingDays").value = p.trainingDays;
     }
 
@@ -103,6 +113,7 @@
                 weightKg: Number(document.getElementById("weightKg").value),
                 fitnessGoal: document.getElementById("fitnessGoal").value,
                 activityLevel: document.getElementById("activityLevel").value,
+                experienceLevel: document.getElementById("experienceLevel").value,
                 trainingDays: Number(document.getElementById("trainingDays").value)
             })
         });

@@ -87,8 +87,11 @@ public class PageController {
    }
 
    @GetMapping("/workout-plans")
-   public String workoutPlans(Model model) {
-      return soon(model, "Workout plans", "workout-plans");
+   public String workoutPlans(Principal principal, Model model) {
+      model.addAttribute("username", principal.getName());
+      model.addAttribute("activePage", "workout-plans");
+      model.addAttribute("pageTitle", "Workout plans");
+      return "workout-plans";
    }
 
    @GetMapping("/tools")

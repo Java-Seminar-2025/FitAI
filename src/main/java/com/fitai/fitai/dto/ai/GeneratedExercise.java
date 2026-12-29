@@ -1,4 +1,9 @@
+
 package com.fitai.fitai.dto.ai;
 
-public class GeneratedExercise {
+public record GeneratedExercise(
+        Integer exerciseId,
+        Integer sets,
+        Integer reps
+) {
 }

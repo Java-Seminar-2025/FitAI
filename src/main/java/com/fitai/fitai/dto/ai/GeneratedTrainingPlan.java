@@ -1,4 +1,10 @@
+
 package com.fitai.fitai.dto.ai;
 
-public class GenerateTrainingPlan {
+import java.util.List;
+
+public record GeneratedTrainingPlan(
+        String name,
+        List<GeneratedWorkout> workouts
+) {
 }
