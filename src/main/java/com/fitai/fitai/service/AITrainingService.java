@@ -49,21 +49,15 @@ public class AITrainingService {
    private final WorkoutExerciseRepository workoutExerciseRepository;
 
    /**
-    * Generates a training plan with Gemini, validates it,
-    * and saves it to the database.
+    * Generates and validates a plan for preview only.
+    * Nothing is written to the database until the user confirms it.
     */
-   @Transactional
+   @Transactional(readOnly = true)
    public TrainingPlanResponse generateTrainingPlan(
            String username,
            String additionalInstructions
    ) {
 
-      // 1. Find the logged-in user.
-      User user = userRepository.findByUsername(username)
-              .orElseThrow(() ->
-                      new ResourceNotFoundException("User not found."));
-
-      // 2. Find the user's fitness profile.
       FitnessProfile profile =
               fitnessProfileRepository.findByUserUsername(username)
                       .orElseThrow(() ->
@@ -104,13 +98,33 @@ public class AITrainingService {
               availableExercises
       );
 
-      // 9. Save the validated plan and its workouts.
-      WorkoutPlan savedPlan = savePlan(
-              user,
-              generatedPlan
-      );
+      // 9. Return an unsaved preview. The browser may discard it or confirm it.
+      return getGeneratedPlanResponse(generatedPlan, availableExercises);
+   }
 
-      // 10. Return the saved plan in a frontend-friendly format.
+   /**
+    * Saves a previously generated plan after the user confirms it.
+    * The plan is validated again because request data can be modified client-side.
+    */
+   @Transactional
+   public TrainingPlanResponse saveGeneratedPlan(
+           String username,
+           GeneratedTrainingPlan generatedPlan
+   ) {
+      User user = userRepository.findByUsername(username)
+              .orElseThrow(() ->
+                      new ResourceNotFoundException("User not found."));
+
+      FitnessProfile profile =
+              fitnessProfileRepository.findByUserUsername(username)
+                      .orElseThrow(() ->
+                              new ResourceNotFoundException("Fitness profile not found."));
+
+      List<Exercise> availableExercises = exerciseRepository.findAll();
+      validateProfile(profile);
+      validateGeneratedPlan(generatedPlan, profile.getTrainingDays(), availableExercises);
+
+      WorkoutPlan savedPlan = savePlan(user, generatedPlan);
       return getPlanResponse(savedPlan.getId(), username);
    }
 
@@ -425,6 +439,39 @@ public class AITrainingService {
       }
    }
 
+   private TrainingPlanResponse getGeneratedPlanResponse(
+           GeneratedTrainingPlan generatedPlan,
+           List<Exercise> availableExercises
+   ) {
+      Map<Integer, Exercise> exerciseMap = availableExercises.stream()
+              .collect(Collectors.toMap(Exercise::getId, Function.identity()));
+
+      List<WorkoutResponse> workouts = generatedPlan.workouts().stream()
+              .map(workout -> new WorkoutResponse(
+                      null,
+                      workout.name(),
+                      workout.day(),
+                      workout.exercises().stream()
+                              .map(item -> {
+                                 Exercise exercise = exerciseMap.get(item.exerciseId());
+                                 return new WorkoutExerciseResponse(
+                                         null,
+                                         exercise.getId(),
+                                         exercise.getName(),
+                                         exercise.getMuscleGroup(),
+                                         exercise.getEquipment(),
+                                         exercise.getGifUrl(),
+                                         item.sets(),
+                                         item.reps()
+                                 );
+                              })
+                              .toList()
+              ))
+              .toList();
+
+      return new TrainingPlanResponse(null, generatedPlan.name(), null, workouts);
+   }
+
    private WorkoutPlan savePlan(
            User user,
            GeneratedTrainingPlan generatedPlan
@@ -512,6 +559,7 @@ public class AITrainingService {
       return new TrainingPlanResponse(
               plan.getId(),
               plan.getName(),
+              plan.getCreatedAt(),
               workoutResponses
       );
    }
