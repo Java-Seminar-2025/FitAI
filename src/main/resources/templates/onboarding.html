@@ -1,135 +1,48 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FitAI - Set up your profile</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FitAI - Fitness profile setup</title><link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .setup-page{width:min(920px,calc(100% - 32px));margin:0 auto;padding:46px 0 76px;display:block}
+        .setup-shell{position:relative;overflow:hidden;padding:34px;border:1px solid rgba(167,139,250,.2);border-radius:26px;background:linear-gradient(135deg,rgba(29,25,61,.86),rgba(11,21,42,.88) 58%,rgba(13,34,58,.8));backdrop-filter:blur(18px);box-shadow:0 22px 65px rgba(0,0,0,.3)}
+        .setup-shell:before{content:"";position:absolute;width:300px;height:300px;right:-150px;top:-180px;border-radius:50%;background:rgba(124,58,237,.2);filter:blur(12px);pointer-events:none}
+        .setup-eyebrow{position:relative;display:flex;align-items:center;gap:9px;color:#c4b5fd;font-size:.75rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+        .setup-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;background:rgba(139,92,246,.17);border:1px solid rgba(196,181,253,.25)}
+        .setup-heading{position:relative;margin:20px 0 25px}.setup-heading h1{font:800 clamp(2rem,4vw,2.9rem)/1.12 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-.045em;color:#fff}.setup-heading p{max-width:620px;margin-top:10px;color:#aab8ca;line-height:1.65;font-size:.92rem}
+        .setup-progress{display:flex;gap:7px;margin-top:20px}.setup-progress span{height:4px;flex:1;border-radius:99px;background:rgba(255,255,255,.1)}.setup-progress span:first-child{background:linear-gradient(90deg,#8b5cf6,#38bdf8)}
+        .setup-section{margin-top:24px}.setup-section-title{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:#e2e8f0;font-weight:700;font-size:.9rem}.setup-section-title span{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:rgba(139,92,246,.16);color:#c4b5fd;font-size:.75rem}
+        .setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.setup-field{min-width:0}.setup-field label{display:block;margin:0 0 7px;color:#cbd5e1;font-size:.8rem;font-weight:600}.setup-field input,.setup-field select{width:100%;min-height:47px;padding:11px 13px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:rgba(2,6,23,.48);color:#f8fafc;font:500 .88rem Inter,sans-serif;outline:none}.setup-field select{color-scheme:dark}.setup-field input:focus,.setup-field select:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(139,92,246,.12)}.setup-field input::placeholder{color:#64748b}
+        .setup-footer{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:26px;padding-top:21px;border-top:1px solid rgba(255,255,255,.09)}.setup-hint{max-width:350px;color:#8190a7;font-size:.76rem;line-height:1.5}.setup-submit{border:0;border-radius:12px;padding:13px 19px;background:linear-gradient(120deg,#7c3aed,#2563eb);color:#fff;font:700 .88rem Inter,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(91,33,182,.2);transition:transform .15s,opacity .15s}.setup-submit:hover{transform:translateY(-1px)}.setup-submit:disabled{opacity:.55;cursor:wait}.setup-cancel{color:#c4b5fd;text-decoration:none;font-size:.84rem}.setup-cancel:hover{text-decoration:underline}.msg{min-height:20px;margin-top:13px;font-size:.84rem}.msg.error{color:#fca5a5}.msg.ok{color:#86efac}
+        @media(max-width:620px){.setup-page{padding-top:28px}.setup-shell{padding:24px 19px}.setup-grid{grid-template-columns:1fr}.setup-footer{align-items:flex-start;flex-direction:column}.setup-submit{width:100%}}
+    </style>
 </head>
-<body>
-<div class="page-bg"></div>
-<div th:replace="~{fragments/navbar :: brandbar}"></div>
-
-<main class="main-content">
-    <div class="card card-wide">
-        <div class="card-header">
-            <h1 th:text="${editMode} ? 'Edit your data' : 'Set up your profile'">Set up your profile</h1>
-            <p>This helps FitAI personalize your workout plans</p>
-        </div>
-        <form id="onboardingForm" th:attr="data-edit=${editMode}">
-            <div class="form-grid">
-                <div>
-                    <label for="gender">Gender</label>
-                    <select id="gender" required>
-                        <option value="" disabled selected>Select...</option>
-                        <option value="MAN">Man</option>
-                        <option value="WOMAN">Woman</option>
-                        <option value="NON_BINARY">Non-binary</option>
-                        <option value="OTHER">Other</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="age">Age</label>
-                    <input type="number" id="age" min="12" max="100" required>
-                </div>
-                <div>
-                    <label for="heightCm">Height (cm)</label>
-                    <input type="number" id="heightCm" min="60" max="250" step="0.1" required>
-                </div>
-                <div>
-                    <label for="weightKg">Weight (kg)</label>
-                    <input type="number" id="weightKg" min="30" max="300" step="0.1" required>
-                </div>
-                <div>
-                    <label for="fitnessGoal">Goal</label>
-                    <select id="fitnessGoal" required>
-                        <option value="" disabled selected>Select...</option>
-                        <option value="LOSE_WEIGHT">Lose weight</option>
-                        <option value="BUILD_MUSCLE">Build muscle</option>
-                        <option value="STRENGTH">Get stronger</option>
-                        <option value="MAINTAIN">Maintain fitness</option>
-                        <option value="ENDURANCE">Improve endurance</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="activityLevel">Activity level</label>
-                    <select id="activityLevel" required>
-                        <option value="" disabled selected>Select...</option>
-                        <option value="LIGHT">Light</option>
-                        <option value="MODERATE">Moderate</option>
-                        <option value="ACTIVE">Active</option>
-                        <option value="VERY_ACTIVE">Very active</option>
-                    </select>
-                </div>
-            </div>
-            <label for="trainingDays">Training days per week</label>
-            <input type="number" id="trainingDays" min="1" max="7" required>
-            <button type="submit">Save and continue</button>
-        </form>
-        <div id="message" class="msg"></div>
-        <div class="link" th:if="${editMode}"><a href="/profile">Cancel</a></div>
-    </div>
-</main>
-
+<body><div class="page-bg"></div><div th:replace="~{fragments/navbar :: brandbar}"></div>
+<main class="setup-page"><section class="setup-shell">
+    <div class="setup-eyebrow"><span class="setup-mark">✦</span> FitAI · Personal setup</div>
+    <header class="setup-heading"><h1 th:text="${editMode} ? 'Refine your fitness profile.' : 'Let’s build your fitness profile.'">Let’s build your fitness profile.</h1><p>Your details help FitAI understand your starting point and create training recommendations that match your goals, experience and weekly routine.</p><div class="setup-progress" aria-hidden="true"><span></span><span></span><span></span></div></header>
+    <form id="onboardingForm" th:attr="data-edit=${editMode}">
+        <div class="setup-section"><div class="setup-section-title"><span>01</span> About you</div><div class="setup-grid">
+            <div class="setup-field"><label for="gender">Gender</label><select id="gender" required><option value="" disabled selected>Select gender</option><option value="MAN">Man</option><option value="WOMAN">Woman</option><option value="NON_BINARY">Non-binary</option><option value="OTHER">Other</option></select></div>
+            <div class="setup-field"><label for="age">Age</label><input type="number" id="age" min="12" max="100" placeholder="e.g. 24" required></div>
+            <div class="setup-field"><label for="heightCm">Height (cm)</label><input type="number" id="heightCm" min="60" max="250" step="0.1" placeholder="e.g. 178" required></div>
+            <div class="setup-field"><label for="weightKg">Weight (kg)</label><input type="number" id="weightKg" min="30" max="300" step="0.1" placeholder="e.g. 75" required></div>
+        </div></div>
+        <div class="setup-section"><div class="setup-section-title"><span>02</span> Your fitness direction</div><div class="setup-grid">
+            <div class="setup-field"><label for="fitnessGoal">Primary goal</label><select id="fitnessGoal" required><option value="" disabled selected>Choose your goal</option><option value="LOSE_WEIGHT">Lose weight</option><option value="BUILD_MUSCLE">Build muscle</option><option value="STRENGTH">Get stronger</option><option value="MAINTAIN">Maintain fitness</option><option value="ENDURANCE">Improve endurance</option></select></div>
+            <div class="setup-field"><label for="experienceLevel">Experience level</label><select id="experienceLevel" required><option value="" disabled selected>Select experience</option><option value="BEGINNER">Beginner</option><option value="INTERMEDIATE">Intermediate</option><option value="ADVANCED">Advanced</option></select></div>
+            <div class="setup-field"><label for="activityLevel">Daily activity level</label><select id="activityLevel" required><option value="" disabled selected>Select activity level</option><option value="LIGHT">Light</option><option value="MODERATE">Moderate</option><option value="ACTIVE">Active</option><option value="VERY_ACTIVE">Very active</option></select></div>
+            <div class="setup-field"><label for="trainingDays">Training days per week</label><input type="number" id="trainingDays" min="1" max="7" placeholder="Choose 1–7 days" required></div>
+        </div></div>
+        <div id="message" class="msg" role="status" aria-live="polite"></div>
+        <div class="setup-footer"><p class="setup-hint">You can update these details at any time from your profile settings.</p><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><a class="setup-cancel" th:if="${editMode}" href="/profile">Cancel</a><button class="setup-submit" type="submit">Save my fitness profile&nbsp; →</button></div></div>
+    </form>
+</section></main>
 <script>
-    const form = document.getElementById("onboardingForm");
-    const message = document.getElementById("message");
-    const editMode = form.dataset.edit === "true";
-
-    async function prefill() {
-        const res = await fetch("/api/profile");
-        if (!res.ok) {
-            return;
-        }
-        const p = await res.json();
-        document.getElementById("gender").value = p.gender;
-        document.getElementById("age").value = p.age;
-        document.getElementById("heightCm").value = p.heightCm;
-        document.getElementById("weightKg").value = p.weightKg;
-        document.getElementById("fitnessGoal").value = p.fitnessGoal;
-        document.getElementById("activityLevel").value = p.activityLevel;
-        document.getElementById("trainingDays").value = p.trainingDays;
-    }
-
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const res = await fetch("/api/users/onboarding", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                gender: document.getElementById("gender").value,
-                age: Number(document.getElementById("age").value),
-                heightCm: Number(document.getElementById("heightCm").value),
-                weightKg: Number(document.getElementById("weightKg").value),
-                fitnessGoal: document.getElementById("fitnessGoal").value,
-                activityLevel: document.getElementById("activityLevel").value,
-                trainingDays: Number(document.getElementById("trainingDays").value)
-            })
-        });
-        if (res.ok) {
-            window.location.href = editMode ? "/profile" : "/home";
-            return;
-        }
-        if (res.status === 401) {
-            window.location.href = "/login";
-            return;
-        }
-        let text = "Saving failed (" + res.status + ").";
-        try {
-            const data = await res.json();
-            if (data.fields) {
-                text = Object.entries(data.fields).map(([f, m]) => f + ": " + m).join(", ");
-            } else if (data.error) {
-                text = data.error;
-            }
-        } catch (err) {}
-        message.textContent = text;
-        message.className = "msg error";
-    });
-
-    if (editMode) {
-        prefill();
-    }
-</script>
-</body>
-</html>
+    const form=document.getElementById('onboardingForm');const message=document.getElementById('message');const editMode=form.dataset.edit==='true';
+    async function prefill(){try{const res=await fetch('/api/profile');if(res.status===401){window.location.href='/login';return;}if(!res.ok)return;const p=await res.json();for(const key of ['gender','age','heightCm','weightKg','fitnessGoal','activityLevel','experienceLevel','trainingDays']){const field=document.getElementById(key);if(field&&p[key]!=null)field.value=p[key];}}catch(err){message.textContent='Could not load your existing profile.';message.className='msg error';}}
+    form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Saving…';message.textContent='';const payload={gender:document.getElementById('gender').value,age:Number(document.getElementById('age').value),heightCm:Number(document.getElementById('heightCm').value),weightKg:Number(document.getElementById('weightKg').value),fitnessGoal:document.getElementById('fitnessGoal').value,activityLevel:document.getElementById('activityLevel').value,experienceLevel:document.getElementById('experienceLevel').value,trainingDays:Number(document.getElementById('trainingDays').value)};try{const res=await fetch('/api/users/onboarding',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(res.ok){window.location.href=editMode?'/profile':'/home';return;}if(res.status===401){window.location.href='/login';return;}let text='Saving failed ('+res.status+').';try{const data=await res.json();if(data.fields)text=Object.entries(data.fields).map(([f,m])=>f+': '+m).join(', ');else if(data.error)text=data.error;}catch(err){}message.textContent=text;message.className='msg error';}catch(err){message.textContent='Could not connect to the server. Please try again.';message.className='msg error';}finally{button.disabled=false;button.textContent='Save my fitness profile →';}});
+    if(editMode)prefill();
+</script></body></html>

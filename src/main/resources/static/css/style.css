@@ -598,3 +598,29 @@ select option {
     justify-content: center;
     margin-top: 1.5rem;
 }
+
+/* =========================================================
+   FITAI WORKOUT PLANNER — FUTURISTIC GLASS UI
+   Scoped to .plans-page and planner modal to avoid changing
+   the rest of the application.
+   ========================================================= */
+.plans-page, .plan-modal { color-scheme: dark; }
+.plans-page button, .plan-modal button { font-family: inherit; }
+.plans-page * { box-sizing: border-box; }
+.plans-page .main-content { width: 100%; }
+.plans-page .tab-panel { animation: plannerFadeIn .28s ease both; }
+@keyframes plannerFadeIn { from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:translateY(0)} }
+.plans-page button:focus-visible, .plan-modal button:focus-visible {
+  outline: 2px solid #a78bfa; outline-offset: 3px;
+}
+.plans-page .primary-btn:disabled { cursor: progress; }
+.plans-page textarea { font-family: inherit; }
+.plans-page .prompt-shell:focus-within {
+  border-color: rgba(167,139,250,.55);
+  box-shadow: 0 0 0 5px rgba(124,58,237,.09), 0 0 35px rgba(124,58,237,.12);
+}
+.plans-page .saved-plan:focus-visible { outline-offset: 4px; }
+.plan-modal .detail-workout + .detail-workout { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .plans-page *, .plan-modal * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
