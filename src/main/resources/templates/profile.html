@@ -3,130 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>FitAI - Profile</title>
+    <title>FitAI - Your profile</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        .profile-page{width:min(1120px,calc(100% - 36px));margin:0 auto;padding:52px 0 80px;display:block}
+        .profile-hero{position:relative;overflow:hidden;padding:34px 38px;margin-bottom:22px;border:1px solid rgba(167,139,250,.2);border-radius:26px;background:linear-gradient(120deg,rgba(49,31,91,.62),rgba(12,22,47,.82) 62%,rgba(15,35,62,.75));backdrop-filter:blur(18px)}
+        .profile-hero:after{content:"";position:absolute;width:280px;height:280px;right:-110px;top:-155px;border-radius:50%;background:rgba(139,92,246,.2);filter:blur(8px)}
+        .eyebrow{display:flex;align-items:center;gap:9px;color:#c4b5fd;font-size:.76rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+        .eyebrow-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(139,92,246,.17);border:1px solid rgba(196,181,253,.25)}
+        .profile-hero h1{position:relative;z-index:1;margin:16px 0 8px;font:800 clamp(2rem,4vw,3rem)/1.12 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-.045em;color:#fff}
+        .profile-hero p{position:relative;z-index:1;max-width:680px;color:#aab8ca;line-height:1.7}
+        .profile-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+        .profile-panel{min-width:0;padding:25px;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:rgba(13,20,39,.72);backdrop-filter:blur(17px);box-shadow:0 18px 48px rgba(0,0,0,.2)}
+        .panel-title{display:flex;align-items:center;gap:12px;margin-bottom:20px}.panel-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;color:#c4b5fd;background:rgba(139,92,246,.14);border:1px solid rgba(167,139,250,.2);font-size:1.1rem}
+        .panel-title h2{font:700 1.15rem 'Plus Jakarta Sans',Inter,sans-serif;color:#f8fafc}.panel-title p{margin-top:4px;color:#94a3b8;font-size:.82rem}
+        .metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+        .metric{padding:15px 16px;border:1px solid rgba(255,255,255,.075);border-radius:15px;background:rgba(2,6,23,.28)}
+        .metric span{display:block;color:#94a3b8;font-size:.76rem;margin-bottom:8px}.metric strong{display:block;color:#f8fafc;font-size:1.02rem;font-weight:700;overflow-wrap:anywhere}
+        .metric.featured{background:linear-gradient(135deg,rgba(91,33,182,.24),rgba(30,41,59,.3));border-color:rgba(167,139,250,.2)}
+        .profile-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.profile-actions .btn-primary{border-radius:12px;padding:12px 17px}
+        .account-form{display:grid;gap:12px}.account-form label{margin:2px 0 -5px;color:#cbd5e1;font-size:.82rem;font-weight:600}.account-form input{width:100%;padding:13px 14px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:rgba(2,6,23,.45);color:#f8fafc;font:inherit;outline:none}.account-form input:focus{border-color:#a78bfa;box-shadow:0 0 0 3px rgba(139,92,246,.12)}.account-form button{margin-top:5px;justify-content:center;border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(120deg,#7c3aed,#2563eb);color:#fff;font:700 .9rem Inter,sans-serif;cursor:pointer}
+        .account-note{margin-top:13px;color:#8190a7;font-size:.77rem;line-height:1.5}.msg{min-height:20px;margin-top:12px;font-size:.84rem}.msg.ok{color:#86efac}.msg.error{color:#fca5a5}
+        @media(max-width:780px){.profile-layout{grid-template-columns:1fr}.profile-hero{padding:28px 24px}}
+        @media(max-width:480px){.profile-page{width:calc(100% - 24px);padding-top:30px}.profile-panel{padding:19px}.metric-grid{gap:8px}.metric{padding:13px}.metric strong{font-size:.92rem}}
+    </style>
 </head>
 <body>
 <div class="page-bg"></div>
 <div th:replace="~{fragments/navbar :: navbar('profile')}"></div>
-
-<main class="main-content">
-    <div class="card card-wide">
-        <div class="card-header">
-            <h1>Your profile</h1>
-            <p>Your body metrics and training preferences</p>
-        </div>
-
-        <div class="profile-list">
-            <div class="profile-row">
-                <span>Gender</span>
-                <strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.gender(), '_', ' ')))}">—</strong>
+<main class="profile-page">
+    <header class="profile-hero">
+        <div class="eyebrow"><span class="eyebrow-mark">✦</span> FitAI · Personal dashboard</div>
+        <h1>Your profile, <span style="color:#c4b5fd">your progress.</span></h1>
+        <p>Keep your body metrics and training preferences up to date. FitAI uses this information to make your workout recommendations more relevant.</p>
+    </header>
+    <div class="profile-layout">
+        <section class="profile-panel">
+            <div class="panel-title"><div class="panel-icon">◈</div><div><h2>Fitness overview</h2><p>Your current measurements and training preferences</p></div></div>
+            <div class="metric-grid">
+                <div class="metric"><span>Gender</span><strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.gender(), '_', ' ')))}">—</strong></div>
+                <div class="metric"><span>Age</span><strong th:text="${profile.age() + ' years'}">—</strong></div>
+                <div class="metric"><span>Height</span><strong th:text="${profile.heightCm() + ' cm'}">—</strong></div>
+                <div class="metric"><span>Weight</span><strong th:text="${profile.weightKg() + ' kg'}">—</strong></div>
+                <div class="metric featured"><span>Body mass index</span><strong th:text="${profile.bmi() != null ? profile.bmi() + ' · ' + profile.bmiCategory() : '—'}">—</strong></div>
+                <div class="metric featured"><span>Daily calorie target</span><strong th:text="${profile.targetCalories() != null ? profile.targetCalories() + ' kcal' : '—'}">—</strong></div>
+                <div class="metric"><span>Fitness goal</span><strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.fitnessGoal(), '_', ' ')))}">—</strong></div>
+                <div class="metric"><span>Activity level</span><strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.activityLevel(), '_', ' ')))}">—</strong></div>
+                <div class="metric"><span>Training frequency</span><strong th:text="${profile.trainingDays() + ' days / week'}">—</strong></div>
+                <div class="metric"><span>Experience</span><strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.experienceLevel(), '_', ' ')))}">—</strong></div>
             </div>
-            <div class="profile-row">
-                <span>Age</span>
-                <strong th:text="${profile.age()}">—</strong>
-            </div>
-            <div class="profile-row">
-                <span>Height</span>
-                <strong th:text="${profile.heightCm() + ' cm'}">—</strong>
-            </div>
-            <div class="profile-row">
-                <span>Weight</span>
-                <strong th:text="${profile.weightKg() + ' kg'}">—</strong>
-            </div>
-            <div class="profile-row">
-                <span>BMI</span>
-                <strong th:text="${profile.bmi() != null ? profile.bmi() + ' (' + profile.bmiCategory() + ')' : '—'}">—</strong>
-            </div>
-            <div class="profile-row">
-                <span>Goal</span>
-                <strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.fitnessGoal(), '_', ' ')))}">—</strong>
-            </div>
-            <div class="profile-row">
-                <span>Activity level</span>
-                <strong th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(profile.activityLevel(), '_', ' ')))}">—</strong>
-            </div>
-            <div class="profile-row">
-                <span>Training days</span>
-                <strong th:text="${profile.trainingDays() + ' per week'}">—</strong>
-            </div>
-            <div class="profile-row">
-                <span>Daily calories (target)</span>
-                <strong th:text="${profile.targetCalories() != null ? profile.targetCalories() + ' kcal' : '—'}">—</strong>
-            </div>
-        </div>
-
-        <a href="/profile/edit" class="btn-primary profile-edit">Edit data</a>
-    </div>
-
-    <div class="card card-wide">
-        <div class="card-header">
-            <h1>Account</h1>
-            <p>Change your email or password</p>
-        </div>
-        <form id="accountForm">
-            <label for="email">Email</label>
-            <input type="email" id="email" required>
-            <label for="newPassword">New password (optional)</label>
-            <input type="password" id="newPassword" minlength="6">
-            <button type="submit">Update account</button>
-        </form>
-        <div id="accountMessage" class="msg"></div>
+            <div class="profile-actions"><a href="/profile/edit" class="btn-primary">✎ Edit fitness profile</a></div>
+        </section>
+        <section class="profile-panel">
+            <div class="panel-title"><div class="panel-icon">⚙</div><div><h2>Account settings</h2><p>Manage your sign-in details</p></div></div>
+            <form id="accountForm" class="account-form">
+                <label for="email">Email address</label><input type="email" id="email" autocomplete="email" required>
+                <label for="newPassword">New password <span style="color:#8190a7;font-weight:400">(optional)</span></label><input type="password" id="newPassword" minlength="6" autocomplete="new-password" placeholder="Enter a new password">
+                <button type="submit">Save account changes&nbsp; →</button>
+            </form>
+            <p class="account-note">Leave the password field empty if you only want to update your email address.</p>
+            <div id="accountMessage" class="msg" role="status" aria-live="polite"></div>
+        </section>
     </div>
 </main>
-
 <script>
-    const accountMessage = document.getElementById("accountMessage");
-
-    function show(text, type) {
-        accountMessage.textContent = text;
-        accountMessage.className = "msg " + type;
-    }
-
-    async function errorText(res, fallback) {
-        try {
-            const data = await res.json();
-            if (data.fields) {
-                return Object.entries(data.fields).map(([f, m]) => f + ": " + m).join(", ");
-            }
-            if (data.error) {
-                return data.error;
-            }
-        } catch (err) {}
-        return fallback + " (" + res.status + ").";
-    }
-
-    async function loadAccount() {
-        const res = await fetch("/api/users/me");
-        if (res.status === 401) {
-            window.location.href = "/login";
-            return;
-        }
-        if (res.ok) {
-            document.getElementById("email").value = (await res.json()).email;
-        }
-    }
-
-    document.getElementById("accountForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const body = {email: document.getElementById("email").value};
-        const password = document.getElementById("newPassword").value;
-        if (password) {
-            body.password = password;
-        }
-        const res = await fetch("/api/users/me", {
-            method: "PUT",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify(body)
-        });
-        if (res.ok) {
-            document.getElementById("newPassword").value = "";
-            show("Account updated.", "ok");
-            return;
-        }
-        show(await errorText(res, "Update failed"), "error");
-    });
-
+    const accountMessage=document.getElementById('accountMessage');
+    function show(text,type){accountMessage.textContent=text;accountMessage.className='msg '+type;}
+    async function errorText(res,fallback){try{const data=await res.json();if(data.fields)return Object.entries(data.fields).map(([f,m])=>f+': '+m).join(', ');if(data.error)return data.error;}catch(err){}return fallback+' ('+res.status+').';}
+    async function loadAccount(){try{const res=await fetch('/api/users/me');if(res.status===401){window.location.href='/login';return;}if(res.ok){document.getElementById('email').value=(await res.json()).email||'';}else{show('Could not load account details.','error');}}catch(err){show('Could not connect to the server.','error');}}
+    document.getElementById('accountForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.currentTarget.querySelector('button');const body={email:document.getElementById('email').value.trim()};const password=document.getElementById('newPassword').value;if(password)body.password=password;button.disabled=true;button.textContent='Saving…';try{const res=await fetch('/api/users/me',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(res.ok){document.getElementById('newPassword').value='';show('Account details updated successfully.','ok');}else show(await errorText(res,'Update failed'),'error');}catch(err){show('Could not connect to the server.','error');}finally{button.disabled=false;button.textContent='Save account changes →';}});
     loadAccount();
 </script>
 </body>
