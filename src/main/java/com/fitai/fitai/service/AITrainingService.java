@@ -66,7 +66,11 @@ public class AITrainingService {
                               ));
 
       // 3. Get all exercises that actually exist in the database.
-      List<Exercise> availableExercises = exerciseRepository.findAll();
+      List<Exercise> availableExercises = exerciseRepository.findAll()
+              .stream()
+              .filter(exercise -> exercise.getGifUrl() != null)
+              .filter(exercise -> !exercise.getGifUrl().isBlank())
+              .toList();
 
       if (availableExercises.isEmpty()) {
          throw new IllegalStateException(
@@ -225,6 +229,7 @@ public class AITrainingService {
                               + ", Muscle group: " + exercise.getMuscleGroup()
                               + ", Equipment: " + exercise.getEquipment()
                               + ", Description: " + exercise.getDescription()
+                              + ", GIF URL: " + exercise.getGifUrl()
               )
               .collect(Collectors.joining("\n"));
 
@@ -268,6 +273,10 @@ public class AITrainingService {
                 10. Do not include rest days as workouts.
                 11. Do not include explanations outside the JSON.
                 12. Do not use Markdown code fences.
+                13. Every selected exercise MUST have a non-empty GIF URL.
+                14. Never invent exercise IDs, names, or GIF URLs.
+                15. Return the exact exercise IDs from the catalog.
+                16. You may ONLY select exercises from the provided exercise catalog.
 
                 RESPONSE FORMAT:
                 Return ONLY valid JSON in exactly this structure:
