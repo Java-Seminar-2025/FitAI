@@ -26,7 +26,7 @@ public class ExerciseScannerService {
     public ExerciseScannerService(
             ObjectMapper objectMapper,
             ExerciseRepository exerciseRepository,
-            @Value("${gemini.api.key:}") String apiKey,
+            @Value("${GOOGLE_API_KEY:}") String apiKey,
             @Value("${gemini.api.url}") String apiUrl
     ){
         this.restClient=RestClient.create();
@@ -37,7 +37,7 @@ public class ExerciseScannerService {
     }
     public ExerciseScanResponse scanExerciseImage(MultipartFile image)throws IOException{
         if (apiKey==null || apiKey.isBlank()){
-            throw new IllegalStateException("GEMINI_API_KEY is not configured");
+            throw new IllegalStateException("GOOGLE_API_KEY is not configured");
         }
         String base64Image= Base64.getEncoder().encodeToString(image.getBytes());
         String mimeType;
