@@ -8,7 +8,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import com.fitai.fitai.model.Exercise;
+import com.fitai.fitai.repository.ExerciseRepository;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.security.Principal;
 
 @Controller
@@ -18,6 +23,7 @@ public class PageController {
    // "dozvola" za otvaranje onboarding stranice kad je profil već popunjen
    private static final String EDIT_FLAG = "editProfile";
 
+   private final ExerciseRepository exerciseRepository;
    private final OnboardingService onboardingService;
    private final ProfileService profileService;
 
@@ -34,10 +40,21 @@ public class PageController {
    @GetMapping("/home")
    public String home(Principal principal, Model model, HttpSession session) {
       session.removeAttribute(EDIT_FLAG);
+
       if (!onboardingService.isOnboardingCompleted(principal.getName())) {
          return "redirect:/onboarding";
       }
+
       model.addAttribute("profile", profileService.getProfile(principal.getName()));
+
+      List<Exercise> exercises = new ArrayList<>(exerciseRepository.findAll());
+      Collections.shuffle(exercises);
+
+      model.addAttribute(
+              "popularExercises",
+              exercises.stream().limit(3).toList()
+      );
+
       return "home";
    }
 
@@ -87,8 +104,11 @@ public class PageController {
    }
 
    @GetMapping("/workout-plans")
-   public String workoutPlans(Model model) {
-      return soon(model, "Workout plans", "workout-plans");
+   public String workoutPlans(Principal principal, Model model) {
+      model.addAttribute("username", principal.getName());
+      model.addAttribute("activePage", "workout-plans");
+      model.addAttribute("pageTitle", "Workout plans");
+      return "workout-plans";
    }
 
    @GetMapping("/tools")

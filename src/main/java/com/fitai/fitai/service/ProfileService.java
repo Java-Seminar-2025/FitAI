@@ -58,6 +58,7 @@ public class ProfileService {
               p.getWeightKg(),
               p.getFitnessGoal(),
               p.getActivityLevel(),
+              p.getExperienceLevel(),
               p.getTrainingDays(),
               bmi,
               bmiCategory(bmi),

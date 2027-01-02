@@ -22,6 +22,8 @@ public class OnboardingService {
                         p.getWeightKg()!=null &&
                         p.getFitnessGoal()!=null &&
                         p.getActivityLevel()!=null &&
+                        p.getExperienceLevel() != null &&
+                        !p.getExperienceLevel().isBlank() &&
                         p.getTrainingDays()!=null
         ).orElse(false);
     }
@@ -38,6 +40,7 @@ public class OnboardingService {
         profile.setWeightKg(request.weightKg());
         profile.setFitnessGoal(request.fitnessGoal());
         profile.setActivityLevel(request.activityLevel());
+        profile.setExperienceLevel(request.experienceLevel());
         profile.setTrainingDays(request.trainingDays());
         fitnessProfileRepository.save(profile);
     }

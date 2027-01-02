@@ -9,26 +9,13 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fitai -d fitai"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   fitai:
     build: .
     ports:
       - "8080:8080"
-    volumes:
-      - ./data:/app/data
     environment:
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/fitai
-      SPRING_DATASOURCE_USERNAME: fitai
-      SPRING_DATASOURCE_PASSWORD: fitai
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-    depends_on:
-      db:
-        condition: service_healthy
-
+    restart: on-failure
 volumes:
-  postgres_data:
+    postgres_data:
